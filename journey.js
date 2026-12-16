@@ -15,6 +15,8 @@ const settings = [
 const text=v=>typeof v==="string"?v.trim():"";
 const arr=v=>Array.isArray(v)?v:[];
 const dateString=(value)=>{if(!value)return "";const d=new Date(String(value).slice(0,10)+"T12:00:00");return isNaN(+d)?String(value):d.toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
+const shortDate=(value)=>{if(!value)return "";const d=new Date(String(value).slice(0,10)+"T12:00:00");return isNaN(+d)?String(value):d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})};
+const themeForDay=(day)=>{const group=Number(day.session_attendance_id)||Number(day.attendance_id)||0;return settings[((group%settings.length)+settings.length)%settings.length]};
 const safeHTTPS=value=>{try{const u=new URL(value);return u.protocol==="https:"?u.href:""}catch{return ""}};
 const el=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content)e.textContent=content;return e};
 const button=(cls,label,action)=>{const b=el("button",cls,label);b.type="button";b.onclick=action;return b};
@@ -49,22 +51,22 @@ function buildStops(day,media,child) {
  return stops;
 }
 class NestHomeJourney {
- constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.step=0;this.dayIndex=0;this.media=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active)this.place(false)};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
+ constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active)this.place(false)};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(){this.close();this.active=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
- close(){this.active=false;this.rev++;this.media.clear();this.children=[];this.days=[];this.child=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
+ close(){this.active=false;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
  make(){
   this.root.replaceChildren();
   this.phone=el("div");this.phone.id="nh-phone";
   this.paint=el("img");this.paint.id="nh-paint";this.paint.alt="";this.paint.draggable=false;this.paint.src=settings[0].src;
   this.air=el("canvas");this.air.id="nh-air";this.air.setAttribute("aria-hidden","true");
   this.card=el("article");this.card.id="nh-card";this.card.hidden=true;this.card.setAttribute("aria-live","polite");
-  const header=el("header","nh-header");header.append(el("span","nh-logo","NestHome"));const menu=icon("menu","Recent days and account",()=>this.menu());menu.id="nh-menu";this.motionButton=icon(this.motionEnabled?"pause":"play","Pause or play garden motion",()=>{this.motionEnabled=!this.motionEnabled;this.motionButton.querySelector("svg").innerHTML=icons[this.motionEnabled?"pause":"play"];this.updateMotion()});const eye=icon("eye","Show or hide story",()=>{const hidden=this.phone.classList.toggle("nh-bare");eye.setAttribute("aria-pressed",String(hidden))});header.append(menu,this.motionButton,eye);
+  const header=el("header","nh-header");const brand=el("div","nh-logo");brand.append(el("span","nh-brand-name","NestHome"));this.sessionDate=el("time","nh-session-date");this.sessionDate.hidden=true;this.sessionDate.setAttribute("aria-live","polite");brand.append(this.sessionDate);header.append(brand);const menu=icon("menu","Recent days and account",()=>this.menu());menu.id="nh-menu";this.motionButton=icon(this.motionEnabled?"pause":"play","Pause or play garden motion",()=>{this.motionEnabled=!this.motionEnabled;this.motionButton.querySelector("svg").innerHTML=icons[this.motionEnabled?"pause":"play"];this.updateMotion()});const eye=icon("eye","Show or hide story",()=>{const hidden=this.phone.classList.toggle("nh-bare");eye.setAttribute("aria-pressed",String(hidden))});header.append(menu,this.motionButton,eye);
   this.footer=el("footer","nh-footer");this.prev=icon("prev","Previous",()=>this.advance(-1));this.prev.id="nh-prev";this.counter=el("div","nh-count");this.next=icon("next","Next",()=>this.advance(1));this.footer.append(this.prev,this.counter,this.next);this.footer.hidden=true;
   this.hint=el("div");this.hint.id="nh-hint";this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
   this.phone.append(this.paint,this.air,header,this.card,this.message,this.hint,this.footer);this.root.append(this.phone,this.dialog);
   let start=null;
-  this.phone.addEventListener("pointerdown",e=>{if(e.target.closest("button")||!this.stops?.length||!e.isPrimary)return;start={x:e.clientX,y:e.clientY};this.phone.setPointerCapture(e.pointerId)});
+  this.phone.addEventListener("pointerdown",e=>{if(e.target.closest("button")||this.loadingDay||!this.stops?.length||!e.isPrimary)return;start={x:e.clientX,y:e.clientY};this.phone.setPointerCapture(e.pointerId)});
   this.phone.addEventListener("pointermove",e=>{if(!start)return;const d=start.x-e.clientX;if(Math.abs(d)>Math.abs(start.y-e.clientY))this.place(false,d)});
   this.phone.addEventListener("pointerup",e=>{if(!start)return;const dx=start.x-e.clientX,dy=start.y-e.clientY;start=null;if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy))this.advance(Math.sign(dx));else this.place(true)});
   this.phone.addEventListener("pointercancel",()=>{start=null;this.place(true)});
@@ -80,23 +82,64 @@ class NestHomeJourney {
    await this.loadChild(this.children[0])}catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadFamily())}
  }
  async loadChild(child){
-   const rev=++this.rev;this.child=child;this.days=[];this.stops=[];this.media.clear();this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
+   const rev=++this.rev;this.child=child;this.days=[];this.stops=[];this.loadingDay=false;this.media.clear();this.sessionDate.hidden=true;this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
    try{const r=await this.get("/child_journey",{student_id:child.id});if(rev!==this.rev||!this.active)return;this.child={...child,...r.child};this.days=arr(r.journey).sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).slice(0,2);
    if(!this.days.length){this.status("The journey is just beginning","Memories will appear here after attended sessions.");return}await this.openDay(0)}
    catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadChild(child))}
  }
+ // Only preload one other recent day. Signed thumbnail URLs stay in memory.
+ preloadPainting(theme){
+  if(this.paintings.has(theme.src))return this.paintings.get(theme.src);
+  const img=new Image();
+  const promise=new Promise(resolve=>{img.onload=()=>resolve(img);img.onerror=()=>{this.paintings.delete(theme.src);resolve(null)};img.src=theme.src});
+  this.paintings.set(theme.src,promise);return promise
+ }
+ firstGallery(day){
+  const student=this.child.id,key=student+":"+day.attendance_id,now=Date.now(),saved=this.media.get(key);
+  if(saved&&saved.until>now)return saved.promise;
+  const promise=this.get("/child_media_gallery",{student_id:student,attendance_id:day.attendance_id,page:1}).then(m=>({...m,media:arr(m.media)}));
+  const entry={until:now+8*60*1000,promise};this.media.set(key,entry);
+  promise.catch(()=>{if(this.media.get(key)===entry)this.media.delete(key)});
+  return promise
+ }
+ prefetchDay(index){
+  const day=this.days[index];if(!day||!this.active)return;
+  this.preloadPainting(themeForDay(day));this.firstGallery(day).catch(()=>{})
+ }
  async openDay(index,atEnd=false){
-  if(!this.days[index])return;
-  const rev=++this.rev,day=this.days[index];this.dayIndex=index;this.day=day;this.step=0;this.stops=[];this.mediaData={total_media:0,media:[]};this.mediaFailed=false;
-  const group=Number(day.session_attendance_id)||Number(day.attendance_id)||0;
-  this.theme=settings[((group%settings.length)+settings.length)%settings.length];this.paint.src=this.theme.src;this.place(false);
-  this.status(titleForChild(this.child)+"’s day","Opening "+dateString(day.attendance_date)+"…");
-  try{const m=await this.get("/child_media_gallery",{student_id:this.child.id,attendance_id:day.attendance_id,page:1});if(rev!==this.rev||!this.active)return;this.mediaData={...m,media:arr(m.media)}}
-  catch(e){if(rev!==this.rev||!this.active)return;if(e.status===401){this.onSignOut();return}this.mediaFailed=true;this.mediaData={total_media:0,media:[]}}
-  if(rev!==this.rev||!this.active)return;this.stops=buildStops(day,this.mediaData,this.child);if(this.mediaFailed)this.stops.splice(Math.min(2,this.stops.length),0,{type:"galleryError",label:"Photos and videos",title:"Memories",copy:"We couldn’t load these photos and videos. You can try again."});this.step=atEnd?this.stops.length-1:0;this.render(false)
+  if(!this.days[index]||this.loadingDay)return;
+  const rev=++this.rev,day=this.days[index],theme=themeForDay(day),wasShowing=!!(this.stops?.length&&!this.card.hidden),changed=wasShowing&&this.dayIndex!==index;
+  this.loadingDay=true;
+  if(wasShowing){this.hint.textContent="Opening "+shortDate(day.attendance_date)+"…";this.place(false)}
+  else this.status(titleForChild(this.child)+"’s day","Opening "+dateString(day.attendance_date)+"…");
+  let mediaData={total_media:0,media:[]},mediaFailed=false;
+  const art=this.preloadPainting(theme);
+  try{mediaData=await this.firstGallery(day)}catch(e){if(rev!==this.rev||!this.active)return;if(e.status===401){this.onSignOut();return}mediaFailed=true}
+  // Wait for the new painting while the current day stays on screen.
+  await Promise.race([art,new Promise(resolve=>setTimeout(resolve,1800))]);
+  if(rev!==this.rev||!this.active)return;
+  let outgoing=null;
+  if(changed&&!this.reduce.matches&&this.paint.complete){
+   this.phone.querySelectorAll(".nh-outgoing").forEach(e=>e.remove());
+   outgoing=this.paint.cloneNode(true);outgoing.removeAttribute("id");outgoing.className="nh-outgoing";
+   outgoing.style.transition="none";outgoing.style.transform=getComputedStyle(this.paint).transform;
+   this.phone.insertBefore(outgoing,this.air)
+  }
+  this.dayIndex=index;this.day=day;this.theme=theme;this.mediaData=mediaData;this.mediaFailed=mediaFailed;
+  this.paint.src=theme.src;
+  this.sessionDate.textContent=shortDate(day.attendance_date);this.sessionDate.dateTime=String(day.attendance_date).slice(0,10);this.sessionDate.hidden=false;
+  this.stops=buildStops(day,this.mediaData,this.child);
+  if(this.mediaFailed)this.stops.splice(Math.min(2,this.stops.length),0,{type:"galleryError",label:"Photos and videos",title:"Memories",copy:"We couldn’t load these photos and videos. You can try again."});
+  this.step=atEnd?this.stops.length-1:0;this.loadingDay=false;this.render(false);
+  if(changed&&!this.reduce.matches){
+   if(outgoing){outgoing.animate([{opacity:1},{opacity:0}],{duration:480,easing:"ease-in-out",fill:"forwards"}).finished.then(()=>outgoing.remove(),()=>outgoing.remove())}
+   this.card.animate([{opacity:0},{opacity:1}],{duration:330,delay:120,fill:"backwards"});
+   this.sessionDate.animate([{opacity:.25},{opacity:1}],{duration:480,easing:"ease-out"});
+  }
+  const other=index===0?1:0;this.prefetchDay(other)
  }
  place(smooth,drag=0){if(!this.phone||!this.paint)return;const w=this.phone.clientWidth,h=this.phone.clientHeight,range=Math.max(0,Math.max(w,h*4)-w);const count=Math.max(1,(this.stops?.length||1)-1);const x=Math.max(0,Math.min(range,range*this.step/count+Math.max(-range/count,Math.min(range/count,drag))));this.paint.style.transition=smooth&&!this.reduce.matches?"transform 390ms cubic-bezier(.22,.7,.32,1)":"none";this.paint.style.transform="translate3d("+(-x)+"px,0,0)"}
- advance(dir){if(!this.stops?.length||this.dialog.open)return;
+ advance(dir){if(this.loadingDay||!this.stops?.length||this.dialog.open)return;
  const next=this.step+dir;
  if(next>=this.stops.length){if(this.dayIndex+1<this.days.length)this.openDay(this.dayIndex+1);else this.menu();return}
  if(next<0){if(this.dayIndex>0)this.openDay(this.dayIndex-1,true);return}this.step=next;this.render(true)}
@@ -114,7 +157,7 @@ class NestHomeJourney {
     if(s.type==="intro"&&this.mediaData.media[0]){const b=this.picture(this.mediaData.media[0],"nh-cover");this.card.append(b)}
     requestAnimationFrame(()=>{if(p.isConnected&&(p.scrollHeight>p.clientHeight+1||this.card.scrollHeight>this.card.clientHeight+1)){reserve.hidden=false;if(this.card.scrollHeight>this.card.clientHeight+1){const cover=this.card.querySelector(".nh-cover");if(cover)cover.hidden=true;p.style.webkitLineClamp="4"}}})
   }
-  this.prev.disabled=this.dayIndex===0&&this.step===0;this.next.title=this.step===this.stops.length-1?"More memories":"Next";this.next.setAttribute("aria-label",this.next.title);this.counter.replaceChildren();const dots=el("div","nh-dots");this.stops.forEach((_,i)=>dots.append(el("span","nh-dot"+(i===this.step?" current":""))));if(this.stops.length<=16)this.counter.append(dots);this.counter.append(document.createTextNode((this.step+1)+" / "+this.stops.length+"  ·  "+dateString(this.day.attendance_date).split(",")[0]));this.hint.textContent=this.step===0?"Swipe left to explore →":this.step===this.stops.length-1?(this.dayIndex+1<this.days.length?"Next · "+dateString(this.days[this.dayIndex+1].attendance_date)+" →":"More memories →"):"";
+  this.prev.disabled=this.dayIndex===0&&this.step===0;this.next.title=this.step===this.stops.length-1?"More memories":"Next";this.next.setAttribute("aria-label",this.next.title);this.counter.replaceChildren();const dots=el("div","nh-dots");this.stops.forEach((_,i)=>dots.append(el("span","nh-dot"+(i===this.step?" current":""))));if(this.stops.length<=16)this.counter.append(dots);this.counter.append(document.createTextNode((this.step+1)+" / "+this.stops.length));this.hint.textContent=this.step===0?"Swipe left to explore →":this.step===this.stops.length-1?(this.dayIndex+1<this.days.length?"Next · "+dateString(this.days[this.dayIndex+1].attendance_date)+" →":"More memories →"):"";
  }
  picture(item,cls="nh-print"){const b=button(cls,"",()=>this.viewMedia(item));b.setAttribute("aria-label",item.media_kind==="video"?"Play video":"Open photograph");const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.onerror=()=>{image.remove();b.textContent="Open memory"};b.append(image)}else b.textContent="Open memory";if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b}
  renderAlbum(){const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
