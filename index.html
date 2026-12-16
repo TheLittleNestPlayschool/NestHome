@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="NestHome — your family's Little Nest experience.">
+  <title>NestHome · The Little Nest Playschool</title>
+  <style>
+    :root{color-scheme:light;--paper:#f8f6ef;--white:#fffefb;--ink:#25382e;--muted:#65786d;--line:#dce3d8;--primary:#486e55;--primary-hover:#365741;--soft:#e7eee4;--error:#a03636;--shadow:0 24px 90px #3d514519;--radius:26px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #91b89a;outline-offset:3px}
+    button:disabled{cursor:wait;opacity:.7}
+    .layout{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1250px;margin:auto;padding:clamp(24px,5vw,76px);align-items:center;gap:clamp(30px,8vw,114px)}
+    .brand{display:flex;align-items:center;gap:14px;margin-bottom:56px}
+    .nest-mark{width:46px;height:46px;background:var(--primary);border-radius:15px;position:relative;flex:none;overflow:hidden}
+    .nest-mark::before{content:"";width:27px;height:13px;position:absolute;left:9px;bottom:11px;border:2px solid #e8ecd8;border-top:0;border-radius:0 0 50% 50%;transform:rotate(-7deg)}
+    .nest-mark::after{content:"";width:7px;height:9px;position:absolute;top:13px;left:20px;background:#e8ecd8;border-radius:65% 65% 55% 55%;transform:rotate(15deg)}
+    .wordmark{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,4vw,39px);letter-spacing:-1.8px;line-height:1}
+    .brand-caption{color:var(--muted);font-size:11px;letter-spacing:.08em;margin-top:6px}
+    .welcome{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;font-size:clamp(42px,6vw,75px);letter-spacing:-2.5px;margin:0 0 24px;max-width:510px}
+    .welcome em{font-weight:400;color:var(--primary)}
+    .intro{color:var(--muted);max-width:365px;font-size:16px}
+    .decoration{height:76px;position:relative;margin:30px 0 8px;max-width:290px}
+    .decoration::before,.decoration::after{content:"";position:absolute;border-radius:50%;background:#e0e9df}
+    .decoration::before{height:60px;width:145px;left:0;bottom:0;transform:rotate(-12deg)}
+    .decoration::after{width:104px;height:52px;left:115px;bottom:5px;background:#efe5ce;transform:rotate(14deg)}
+    .panel{position:relative;width:100%;max-width:460px;justify-self:end;border:1px solid #e7e7dd;border-radius:var(--radius);background:var(--white);padding:clamp(26px,4vw,48px);box-shadow:var(--shadow)}
+    .panel h1,.panel h2{font-size:28px;line-height:1.2;letter-spacing:-.6px;margin:0 0 10px;font-weight:650}
+    .lede{font-size:14px;color:var(--muted);margin:0 0 28px}
+    .field{margin-bottom:19px}
+    label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}
+    input{display:block;width:100%;min-height:51px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:12px 14px;font-size:16px}
+    input::placeholder{color:#859088}
+    .password-wrap{position:relative}
+    .password-wrap input{padding-right:68px}
+    .toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--primary);font-weight:650;font-size:12px;min-height:38px;padding:0 9px}
+    .button{border:0;border-radius:12px;min-height:51px;width:100%;background:var(--primary);color:#fff;font-weight:650;padding:12px 18px;transition:background .15s}
+    .button:hover:not(:disabled){background:var(--primary-hover)}
+    .link{border:0;background:none;color:var(--primary);font-size:14px;padding:12px 4px;font-weight:650}
+    .center{text-align:center}
+    .notice{border-radius:12px;background:var(--soft);padding:13px 15px;color:var(--ink);font-size:13px;margin:16px 0}
+    .error{color:var(--error);font-size:13px;margin:0 0 15px;overflow-wrap:anywhere}
+    .fine{font-size:12px;color:var(--muted);margin:7px 0 0}
+    .loading{min-height:160px;display:grid;place-content:center;text-align:center;color:var(--muted)}
+    .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;margin:0 auto 15px;animation:rotate .8s linear infinite}
+    @keyframes rotate{to{transform:rotate(360deg)}}
+    .footer{max-width:1250px;margin:0 auto;padding:0 24px 20px;text-align:center;color:var(--muted);font-size:12px}
+    .account-actions{display:grid;gap:10px}
+    .secondary{background:var(--soft);color:var(--primary)}
+    .secondary:hover:not(:disabled){background:#d9e7d8}
+    @media(max-width:760px){
+      .layout{min-height:calc(100dvh - 43px);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:24px;padding:30px 22px 18px}
+      .brand{margin-bottom:25px}.welcome{font-size:40px;letter-spacing:-1.6px;margin-bottom:10px}.intro{font-size:14px;margin:0}.decoration{display:none}
+      .panel{max-width:none;padding:26px 22px;border-radius:22px;box-shadow:0 14px 40px #3d514512}.panel h1,.panel h2{font-size:24px}.lede{margin-bottom:22px}
+      .footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="identity" aria-label="NestHome">
+      <div class="brand">
+        <span class="nest-mark" aria-hidden="true"></span>
+        <div><div class="wordmark">NestHome</div><div class="brand-caption">THE LITTLE NEST PLAYSCHOOL</div></div>
+      </div>
+      <h1 class="welcome">A little closer to <em>their world.</em></h1>
+      <p class="intro">Discover the little moments that make your child's journey so special.</p>
+      <div class="decoration" aria-hidden="true"></div>
+    </section>
+    <section class="panel" aria-label="NestHome account">
+      <div id="loading-view" class="loading" role="status"><div class="spinner" aria-hidden="true"></div><span>Opening NestHome…</span></div>
+      <div id="login-view" hidden>
+        <h2>Welcome home</h2>
+        <p class="lede">Sign in with the account provided by your playschool.</p>
+        <form id="login-form">
+          <div class="field">
+            <label for="user-id">User ID</label>
+            <input id="user-id" name="user_id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Your user ID">
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap"><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"><button class="toggle" type="button" data-toggle="login-password" aria-label="Show password" aria-pressed="false">Show</button></div>
+          </div>
+          <p id="login-error" class="error" role="alert" hidden></p>
+          <button id="login-submit" class="button" type="submit">Sign in</button>
+        </form>
+        <div class="center"><button id="help-toggle" type="button" class="link" aria-expanded="false" aria-controls="help-text">Need help signing in?</button></div>
+        <p id="help-text" class="notice" hidden>Please contact your Little Nest branch or school admin for your User ID or a password reset.</p>
+      </div>
+      <div id="password-view" hidden>
+        <h2 id="password-title">Create your new password</h2>
+        <p id="password-description" class="lede">For your family's privacy, please choose a new password before continuing.</p>
+        <form id="password-form">
+          <div class="field"><label for="current-password">Current password</label><div class="password-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="toggle" type="button" data-toggle="current-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+          <div class="field"><label for="new-password">New password</label><div class="password-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="12" required><button class="toggle" type="button" data-toggle="new-password" aria-label="Show password" aria-pressed="false">Show</button></div><p class="fine">Use at least 12 characters.</p></div>
+          <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required><button class="toggle" type="button" data-toggle="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+          <p id="password-error" class="error" role="alert" hidden></p>
+          <button id="password-submit" class="button" type="submit">Save password</button>
+        </form>
+        <div class="center"><button id="password-cancel" type="button" class="link">Sign out</button></div>
+      </div>
+      <div id="account-view" hidden>
+        <h2 id="account-title">Welcome home</h2>
+        <p class="lede">You're signed in to NestHome.</p>
+        <div class="notice">Your child's journey is the next part of NestHome we're preparing.</div>
+        <div id="account-message" class="notice" role="status" hidden></div>
+        <div class="account-actions">
+          <button id="change-password" type="button" class="button secondary">Change password</button>
+          <button id="logout" type="button" class="button">Sign out</button>
+        </div>
+      </div>
+      <div id="retry-view" hidden>
+        <h2>Let's try again</h2>
+        <p class="lede">We couldn't verify your account. Please check your connection and try again.</p>
+        <button id="retry" type="button" class="button">Try again</button>
+        <div class="center"><button id="retry-logout" type="button" class="link">Sign out</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">The Little Nest Playschool</footer>
+  <script>
+    "use strict";
+    const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
+    const TOKEN_KEY = "nesthome.authToken.v1";
+    const $ = id => document.getElementById(id);
+    const views = ["loading","login","password","account","retry"];
+    let token = null;
+    let account = null;
+    let passwordRequired = false;
+    try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+    function saveToken(value) {
+      token = value;
+      try { if (value) localStorage.setItem(TOKEN_KEY,value); else localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+    }
+    function showView(name) {
+      views.forEach(view => { $(view + "-view").hidden = view !== name; });
+    }
+    function errorText(id,message) {
+      $(id).textContent = message || "";
+      $(id).hidden = !message;
+    }
+    function busy(id,active,label,busyLabel) {
+      $(id).disabled = active;
+      $(id).textContent = active ? busyLabel : label;
+    }
+    function clearPasswords(formId) {
+      $(formId).querySelectorAll("input[type=password],input[autocomplete=current-password],input[autocomplete=new-password]").forEach(input => { input.value = ""; input.type = "password"; });
+      $(formId).querySelectorAll("[data-toggle]").forEach(button => { button.textContent = "Show"; button.setAttribute("aria-label","Show password"); button.setAttribute("aria-pressed","false"); });
+    }
+    function apiError(status) {
+      const error = new Error("Request failed");
+      error.status = status;
+      return error;
+    }
+    async function request(path,{method="GET",body,authenticated=true}={}) {
+      const headers = {Accept:"application/json"};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (authenticated && token) headers.Authorization = "Bearer " + token;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(),15000);
+      try {
+        const response = await fetch(API_BASE + path,{
+          method,headers,cache:"no-store",signal:controller.signal,
+          ...(body === undefined ? {} : {body:JSON.stringify(body)})
+        });
+        let result;
+        try { result = await response.json(); } catch (_) { throw apiError(response.status); }
+        if (!response.ok || result.success === false) throw apiError(response.status);
+        return result;
+      } finally { clearTimeout(timer); }
+    }
+    function signOut() {
+      saveToken(null);
+      account = null;
+      passwordRequired = false;
+      clearPasswords("login-form");
+      clearPasswords("password-form");
+      errorText("login-error","");
+      errorText("password-error","");
+      errorText("account-message","");
+      showView("login");
+    }
+    function openPassword(required) {
+      passwordRequired = required;
+      clearPasswords("password-form");
+      errorText("password-error","");
+      $("password-title").textContent = required ? "Create your new password" : "Change password";
+      $("password-description").textContent = required ? "For your family's privacy, please choose a new password before continuing." : "Choose a new password for your NestHome account.";
+      $("password-cancel").textContent = required ? "Sign out" : "Cancel";
+      showView("password");
+      $("current-password").focus();
+    }
+    function openAccount(user,notice) {
+      account = user;
+      if (!user || user.must_change_password === undefined) { showView("retry"); return; }
+      if (user.must_change_password) { openPassword(true); return; }
+      const firstName = typeof user.first_name === "string" ? user.first_name.trim() : "";
+      $("account-title").textContent = firstName ? "Welcome, " + firstName : "Welcome home";
+      errorText("account-message",notice || "");
+      showView("account");
+    }
+    async function restore(notice) {
+      showView("loading");
+      if (!token) { showView("login"); return; }
+      try {
+        const result = await request("/auth/me");
+        if (!result || !result.user) throw apiError(502);
+        openAccount(result.user,notice);
+      } catch (error) {
+        if (error.status === 401 || error.status === 403) { signOut(); errorText("login-error","Please sign in again."); }
+        else showView("retry");
+      }
+    }
+    $("login-form").addEventListener("submit",async event => {
+      event.preventDefault();
+      const user_id = $("user-id").value.trim().toLowerCase();
+      const password = $("login-password").value;
+      errorText("login-error","");
+      if (!user_id || !password) { errorText("login-error","Enter your User ID and password."); return; }
+      busy("login-submit",true,"Sign in","Signing in…");
+      try {
+        const result = await request("/auth/login",{method:"POST",body:{user_id,password},authenticated:false});
+        if (typeof result.authToken !== "string" || !result.authToken) throw apiError(502);
+        saveToken(result.authToken);
+        await restore();
+      } catch (error) {
+        errorText("login-error",[400,401,403,422].includes(error.status) ? "Your User ID or password is incorrect." : "We couldn't sign you in. Please try again.");
+      } finally {
+        clearPasswords("login-form");
+        busy("login-submit",false,"Sign in","Signing in…");
+      }
+    });
+    $("password-form").addEventListener("submit",async event => {
+      event.preventDefault();
+      const current_password = $("current-password").value;
+      const new_password = $("new-password").value;
+      errorText("password-error","");
+      if (new_password.length < 12) { errorText("password-error","Use at least 12 characters."); return; }
+      if (new_password !== $("confirm-password").value) { errorText("password-error","Your new passwords don't match."); return; }
+      if (current_password === new_password) { errorText("password-error","Choose a different password from your current one."); return; }
+      busy("password-submit",true,"Save password","Saving…");
+      try {
+        await request("/auth/change_password",{method:"POST",body:{current_password,new_password}});
+        clearPasswords("password-form");
+        await restore("Your password has been changed.");
+      } catch (error) {
+        if (error.status === 401) { signOut(); errorText("login-error","Please sign in again."); }
+        else errorText("password-error",error.status === 403 ? "Your current password could not be verified." : "We couldn't change your password. Please check your details and try again.");
+      } finally { busy("password-submit",false,"Save password","Saving…"); }
+    });
+    document.querySelectorAll("[data-toggle]").forEach(button => button.addEventListener("click",() => {
+      const input = $(button.dataset.toggle);
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.textContent = show ? "Hide" : "Show";
+      button.setAttribute("aria-label",show ? "Hide password" : "Show password");
+      button.setAttribute("aria-pressed",String(show));
+    }));
+    $("help-toggle").addEventListener("click",() => {
+      const visible = $("help-text").hidden;
+      $("help-text").hidden = !visible;
+      $("help-toggle").setAttribute("aria-expanded",String(visible));
+    });
+    $("change-password").addEventListener("click",() => openPassword(false));
+    $("password-cancel").addEventListener("click",() => { if (passwordRequired) signOut(); else { clearPasswords("password-form"); openAccount(account); } });
+    $("logout").addEventListener("click",signOut);
+    $("retry-logout").addEventListener("click",signOut);
+    $("retry").addEventListener("click",() => restore());
+    restore();
+  </script>
+</body>
+</html>
