@@ -98,8 +98,8 @@
         <p id="password-description" class="lede">For your family's privacy, please choose a new password before continuing.</p>
         <form id="password-form">
           <div class="field"><label for="current-password">Current password</label><div class="password-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="toggle" type="button" data-toggle="current-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-          <div class="field"><label for="new-password">New password</label><div class="password-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="12" required><button class="toggle" type="button" data-toggle="new-password" aria-label="Show password" aria-pressed="false">Show</button></div><p class="fine">Use at least 12 characters.</p></div>
-          <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required><button class="toggle" type="button" data-toggle="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+          <div class="field"><label for="new-password">New password</label><div class="password-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="6" required><button class="toggle" type="button" data-toggle="new-password" aria-label="Show password" aria-pressed="false">Show</button></div><p class="fine">Use at least 6 characters.</p></div>
+          <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required><button class="toggle" type="button" data-toggle="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
           <p id="password-error" class="error" role="alert" hidden></p>
           <button id="password-submit" class="button" type="submit">Save password</button>
         </form>
@@ -230,7 +230,10 @@
         saveToken(result.authToken);
         await restore();
       } catch (error) {
-        errorText("login-error",[400,401,403,422].includes(error.status) ? "Your User ID or password is incorrect." : "We couldn't sign you in. Please try again.");
+        errorText("login-error",[401,403].includes(error.status) ? "Sign-in was denied. Check your User ID and password." :
+          [400,422].includes(error.status) ? "The sign-in request was rejected (" + error.status + "). Please contact your school admin." :
+          error.status === 429 ? "Too many attempts. Please wait before trying again." :
+          "We couldn't sign you in. Please try again.");
       } finally {
         clearPasswords("login-form");
         busy("login-submit",false,"Sign in","Signing in…");
@@ -241,7 +244,7 @@
       const current_password = $("current-password").value;
       const new_password = $("new-password").value;
       errorText("password-error","");
-      if (new_password.length < 12) { errorText("password-error","Use at least 12 characters."); return; }
+      if (new_password.length < 6) { errorText("password-error","Use at least 6 characters."); return; }
       if (new_password !== $("confirm-password").value) { errorText("password-error","Your new passwords don't match."); return; }
       if (current_password === new_password) { errorText("password-error","Choose a different password from your current one."); return; }
       busy("password-submit",true,"Save password","Saving…");
