@@ -60,21 +60,36 @@ class NestHomeJourney {
   this.phone=el("div");this.phone.id="nh-phone";
   this.paint=el("img");this.paint.id="nh-paint";this.paint.alt="";this.paint.draggable=false;this.paint.src=settings[0].src;
   this.air=el("canvas");this.air.id="nh-air";this.air.setAttribute("aria-hidden","true");
-  this.card=el("article");this.card.id="nh-card";this.card.hidden=true;this.card.setAttribute("aria-live","polite");
+  this.card=el("article");this.card.id="nh-card";this.card.hidden=true;this.card.setAttribute("aria-live","polite");this.card.tabIndex=0;this.card.setAttribute("aria-label","Session story. Swipe left or right, or use the arrow keys to navigate.");
   const header=el("header","nh-header");const brand=el("div","nh-logo");brand.append(el("span","nh-brand-name","NestHome"));this.sessionDate=el("time","nh-session-date");this.sessionDate.hidden=true;this.sessionDate.setAttribute("aria-live","polite");brand.append(this.sessionDate);header.append(brand);const menu=icon("menu","Recent days and account",()=>this.menu());menu.id="nh-menu";this.motionButton=icon(this.motionEnabled?"pause":"play","Pause or play garden motion",()=>{this.motionEnabled=!this.motionEnabled;this.motionButton.querySelector("svg").innerHTML=icons[this.motionEnabled?"pause":"play"];this.updateMotion()});const eye=icon("eye","Show or hide story",()=>{const hidden=this.phone.classList.toggle("nh-bare");eye.setAttribute("aria-pressed",String(hidden))});header.append(menu,this.motionButton,eye);
-  this.footer=el("footer","nh-footer");this.prev=icon("prev","Previous",()=>this.advance(-1));this.prev.id="nh-prev";this.counter=el("div","nh-count");this.next=icon("next","Next",()=>this.advance(1));this.footer.append(this.prev,this.counter,this.next);this.footer.hidden=true;
-  this.hint=el("div");this.hint.id="nh-hint";this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
-  this.phone.append(this.paint,this.air,header,this.card,this.message,this.hint,this.footer);this.root.append(this.phone,this.dialog);
-  let start=null;
-  this.phone.addEventListener("pointerdown",e=>{if(e.target.closest("button")||this.loadingDay||!this.stops?.length||!e.isPrimary)return;start={x:e.clientX,y:e.clientY};this.phone.setPointerCapture(e.pointerId)});
-  this.phone.addEventListener("pointermove",e=>{if(!start)return;const d=start.x-e.clientX;if(Math.abs(d)>Math.abs(start.y-e.clientY))this.place(false,d)});
-  this.phone.addEventListener("pointerup",e=>{if(!start)return;const dx=start.x-e.clientX,dy=start.y-e.clientY;start=null;if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy))this.advance(Math.sign(dx));else this.place(true)});
+  this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
+  this.phone.append(this.paint,this.air,header,this.card,this.message);this.root.append(this.phone,this.dialog);
+  let start=null,suppressClick=false;
+  this.phone.addEventListener("pointerdown",e=>{
+   suppressClick=false;const tapped=e.target.closest("button");
+   if((tapped&&!tapped.matches(".nh-print,.nh-cover"))||this.loadingDay||!this.stops?.length||!e.isPrimary)return;
+   start={x:e.clientX,y:e.clientY,tapped};
+   if(!tapped)this.phone.setPointerCapture(e.pointerId)
+  });
+  this.phone.addEventListener("pointermove",e=>{
+   if(!start)return;const d=start.x-e.clientX;
+   if(Math.abs(d)>Math.abs(start.y-e.clientY)){
+    if(start.tapped&&Math.abs(d)>12){suppressClick=true;this.phone.setPointerCapture(e.pointerId)}
+    this.place(false,d)
+   }
+  });
+  this.phone.addEventListener("pointerup",e=>{
+   if(!start)return;const dx=start.x-e.clientX,dy=start.y-e.clientY,tapped=start.tapped;start=null;
+   if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy)){if(tapped)suppressClick=true;this.advance(Math.sign(dx))}
+   else this.place(true)
+  });
   this.phone.addEventListener("pointercancel",()=>{start=null;this.place(true)});
+  this.phone.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
   this.paint.onload=()=>{if(this.active)this.place(false)};
   this.dialog.addEventListener("close",()=>{if(!this.dialog.open){this.dialog.replaceChildren();this.updateMotion()}});
   this.updateMotion()
  }
- status(title,copy,retry){this.card.hidden=true;this.footer.hidden=true;this.hint.textContent="";this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry))}
+ status(title,copy,retry){this.card.hidden=true;this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry))}
  fail(error,retry){if(error?.status===401){this.onSignOut();return}this.status("Let’s try again","We couldn't open these memories right now.",retry)}
  async loadFamily(){
    const rev=++this.rev;this.status("Opening NestHome","Finding your family's memories…");
@@ -110,7 +125,7 @@ class NestHomeJourney {
   if(!this.days[index]||this.loadingDay)return;
   const rev=++this.rev,day=this.days[index],theme=themeForDay(day),wasShowing=!!(this.stops?.length&&!this.card.hidden),changed=wasShowing&&this.dayIndex!==index;
   this.loadingDay=true;
-  if(wasShowing){this.hint.textContent="Opening "+shortDate(day.attendance_date)+"…";this.place(false)}
+  if(wasShowing){this.sessionDate.setAttribute("aria-busy","true");this.place(false)}
   else this.status(titleForChild(this.child)+"’s day","Opening "+dateString(day.attendance_date)+"…");
   let mediaData={total_media:0,media:[]},mediaFailed=false;
   const art=this.preloadPainting(theme);
@@ -127,7 +142,7 @@ class NestHomeJourney {
   }
   this.dayIndex=index;this.day=day;this.theme=theme;this.mediaData=mediaData;this.mediaFailed=mediaFailed;
   this.paint.src=theme.src;
-  this.sessionDate.textContent=shortDate(day.attendance_date);this.sessionDate.dateTime=String(day.attendance_date).slice(0,10);this.sessionDate.hidden=false;
+  this.sessionDate.textContent=shortDate(day.attendance_date);this.sessionDate.dateTime=String(day.attendance_date).slice(0,10);this.sessionDate.hidden=false;this.sessionDate.removeAttribute("aria-busy");
   this.stops=buildStops(day,this.mediaData,this.child);
   if(this.mediaFailed)this.stops.splice(Math.min(2,this.stops.length),0,{type:"galleryError",label:"Photos and videos",title:"Memories",copy:"We couldn’t load these photos and videos. You can try again."});
   this.step=atEnd?this.stops.length-1:0;this.loadingDay=false;this.render(false);
@@ -145,36 +160,37 @@ class NestHomeJourney {
  if(next<0){if(this.dayIndex>0)this.openDay(this.dayIndex-1,true);return}this.step=next;this.render(true)}
  render(smooth=true){
   const s=this.stops[this.step];if(!s)return;
-  this.message.hidden=true;this.card.hidden=false;this.footer.hidden=false;this.card.className="nh-"+s.type;this.card.replaceChildren();this.place(smooth);
+  this.message.hidden=true;this.card.hidden=false;this.card.className="nh-"+s.type;this.card.replaceChildren();this.place(smooth);
   if(s.type==="gallery"){this.renderAlbum();}else{
     this.card.append(el("small","nh-kicker",s.label));
     if(s.title)this.card.append(el(s.type==="intro"?"h1":"h2","",s.title));
     if(s.heading)this.card.append(el("strong","",s.heading));
     const p=el("p","nh-copy",s.copy);this.card.append(p);if(s.credit)this.card.append(el("div","nh-credit",s.credit));
-    const reserve=button("nh-pill nh-read","Read more",()=>this.readMore(s));reserve.hidden=true;this.card.append(reserve);
     if(s.type==="galleryError")this.card.append(button("nh-pill","Try again",()=>this.openDay(this.dayIndex)));
     if(s.type==="intro"&&this.mediaData.media[0]){const b=this.picture(this.mediaData.media[0],"nh-cover");this.card.append(b)}
-    requestAnimationFrame(()=>{if(p.isConnected)this.fitCard()})
+    this.fitCard()
   }
-  this.prev.disabled=this.dayIndex===0&&this.step===0;this.next.title=this.step===this.stops.length-1?"More memories":"Next";this.next.setAttribute("aria-label",this.next.title);this.counter.replaceChildren();const dots=el("div","nh-dots");this.stops.forEach((_,i)=>dots.append(el("span","nh-dot"+(i===this.step?" current":""))));if(this.stops.length<=16)this.counter.append(dots);this.counter.append(document.createTextNode((this.step+1)+" / "+this.stops.length));this.hint.textContent=this.step===0?"Swipe left to explore →":this.step===this.stops.length-1?(this.dayIndex+1<this.days.length?"Next · "+dateString(this.days[this.dayIndex+1].attendance_date)+" →":"More memories →"):"";
  }
  fitCard(){
-  const p=this.card?.querySelector(".nh-copy"),more=this.card?.querySelector(".nh-read");if(!p||!more)return;
-  const card=this.card,cover=card.querySelector(".nh-cover");
-  p.style.webkitLineClamp="unset";p.style.maxHeight="none";more.hidden=true;if(cover)cover.hidden=false;
-  // Fit the text and media inside a fixed card. Long content stays accessible in Read more.
-  const natural=p.scrollHeight,line=parseFloat(getComputedStyle(p).lineHeight)||20;
-  if(cover&&p.clientHeight<Math.min(natural,line*4)){cover.hidden=true}
-  if(p.scrollHeight>p.clientHeight+1||card.scrollHeight>card.clientHeight+1){
-   more.hidden=false;
-   if(cover&&(card.scrollHeight>card.clientHeight+1||p.clientHeight<line*4))cover.hidden=true;
-   const lines=Math.max(1,Math.floor((p.clientHeight+1)/line));p.style.webkitLineClamp=String(lines);p.style.maxHeight=(lines*line)+"px";
+  const card=this.card,p=card?.querySelector(".nh-copy");if(!p)return;
+  const cover=card.querySelector(".nh-cover");
+  // Keep the card itself fixed. Prioritize the entire story, then fit the photo.
+  p.style.fontSize="";p.style.lineHeight="";p.style.overflowY="hidden";
+  if(cover){cover.hidden=false;cover.style.height=""}
+  let font=parseFloat(getComputedStyle(p).fontSize);const ratio=parseFloat(getComputedStyle(p).lineHeight)/font||1.4;
+  const overflows=()=>p.scrollHeight>p.clientHeight+1||card.scrollHeight>card.clientHeight+1;
+  if(cover&&getComputedStyle(cover).display!=="none"&&overflows()){
+   const height=cover.clientHeight,extra=Math.max(p.scrollHeight-p.clientHeight,card.scrollHeight-card.clientHeight,0);
+   if(height-extra<90)cover.hidden=true;
+   else cover.style.height=(height-extra-4)+"px";
   }
+  while(overflows()&&font>14){font=Math.max(14,font-.5);p.style.fontSize=font+"px";p.style.lineHeight=(font*ratio)+"px"}
+  // Rare unusually long teacher notes remain readable without changing card geometry.
+  if(overflows())p.style.overflowY="auto";
  }
  picture(item,cls="nh-print"){const b=button(cls,"",()=>this.viewMedia(item));b.setAttribute("aria-label",item.media_kind==="video"?"Play video":"Open photograph");const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.onerror=()=>{image.remove();b.textContent="Open memory"};b.append(image)}else b.textContent="Open memory";if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b}
  renderAlbum(){this.card.append(el("small","nh-kicker","Through our eyes"),el("h2","","Photos and videos"));const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill nh-gallery-action","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
  modal(title,full=false){if(this.dialog.open)this.dialog.close();this.dialog.className=full?"nh-full":"";this.dialog.replaceChildren();if(title)this.dialog.append(el("h2","",title));const close=button("nh-close","×",()=>this.dialog.close());close.setAttribute("aria-label","Close");this.dialog.append(close);this.dialog.showModal();this.updateMotion();return this.dialog}
- readMore(s){const d=this.modal(s.heading||s.title||s.label);let p=el("p","",s.copy);p.style.whiteSpace="pre-line";d.append(p);if(s.credit)d.append(el("p","nh-credit",s.credit))}
  menu(){
    if(!this.active)return;
    const d=this.modal("Your family's NestHome");
