@@ -35,7 +35,7 @@ function buildStops(day,media,child) {
     if(copy)stops.push({type:"activity",label:"Also in class",title:text(e.experience_name)||"Another little adventure",copy});
  }
  for (const e of arr(day.moments)){
-    if(text(e.moment))stops.push({type:"note",label:"A moment to remember",title:"",copy:text(e.moment),credit:text(e.teacher_name)||"Your Little Nest teacher"});
+    if(text(e.moment))stops.push({type:"note",label:"A note from your teacher",title:"A moment to remember",copy:text(e.moment),credit:text(e.teacher_name)||"Your Little Nest teacher"});
  }
  if(media.total_media>0)stops.push({type:"gallery"});
  if(text(c.learning_main_text)||text(c.literacy_desc)||text(c.numeracy_desc)||text(c.fine_motor_desc)){
@@ -51,7 +51,7 @@ function buildStops(day,media,child) {
  return stops;
 }
 class NestHomeJourney {
- constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active)this.place(false)};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
+ constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(){this.close();this.active=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
  close(){this.active=false;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
@@ -147,20 +147,32 @@ class NestHomeJourney {
   const s=this.stops[this.step];if(!s)return;
   this.message.hidden=true;this.card.hidden=false;this.footer.hidden=false;this.card.className="nh-"+s.type;this.card.replaceChildren();this.place(smooth);
   if(s.type==="gallery"){this.renderAlbum();}else{
-    if(s.type==="growth"||s.type==="award"){const medal=el("div","nh-medal");medal.innerHTML='<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 40V22M25 32Q8 31 10 13Q25 14 25 32M25 24Q25 9 41 9Q42 24 25 24"/></svg>';this.card.append(medal)}
     this.card.append(el("small","nh-kicker",s.label));
     if(s.title)this.card.append(el(s.type==="intro"?"h1":"h2","",s.title));
     if(s.heading)this.card.append(el("strong","",s.heading));
     const p=el("p","nh-copy",s.copy);this.card.append(p);if(s.credit)this.card.append(el("div","nh-credit",s.credit));
-    const reserve=button("nh-pill","Read more",()=>this.readMore(s));reserve.hidden=true;this.card.append(reserve);
+    const reserve=button("nh-pill nh-read","Read more",()=>this.readMore(s));reserve.hidden=true;this.card.append(reserve);
     if(s.type==="galleryError")this.card.append(button("nh-pill","Try again",()=>this.openDay(this.dayIndex)));
     if(s.type==="intro"&&this.mediaData.media[0]){const b=this.picture(this.mediaData.media[0],"nh-cover");this.card.append(b)}
-    requestAnimationFrame(()=>{if(p.isConnected&&(p.scrollHeight>p.clientHeight+1||this.card.scrollHeight>this.card.clientHeight+1)){reserve.hidden=false;if(this.card.scrollHeight>this.card.clientHeight+1){const cover=this.card.querySelector(".nh-cover");if(cover)cover.hidden=true;p.style.webkitLineClamp="4"}}})
+    requestAnimationFrame(()=>{if(p.isConnected)this.fitCard()})
   }
   this.prev.disabled=this.dayIndex===0&&this.step===0;this.next.title=this.step===this.stops.length-1?"More memories":"Next";this.next.setAttribute("aria-label",this.next.title);this.counter.replaceChildren();const dots=el("div","nh-dots");this.stops.forEach((_,i)=>dots.append(el("span","nh-dot"+(i===this.step?" current":""))));if(this.stops.length<=16)this.counter.append(dots);this.counter.append(document.createTextNode((this.step+1)+" / "+this.stops.length));this.hint.textContent=this.step===0?"Swipe left to explore →":this.step===this.stops.length-1?(this.dayIndex+1<this.days.length?"Next · "+dateString(this.days[this.dayIndex+1].attendance_date)+" →":"More memories →"):"";
  }
+ fitCard(){
+  const p=this.card?.querySelector(".nh-copy"),more=this.card?.querySelector(".nh-read");if(!p||!more)return;
+  const card=this.card,cover=card.querySelector(".nh-cover");
+  p.style.webkitLineClamp="unset";p.style.maxHeight="none";more.hidden=true;if(cover)cover.hidden=false;
+  // Fit the text and media inside a fixed card. Long content stays accessible in Read more.
+  const natural=p.scrollHeight,line=parseFloat(getComputedStyle(p).lineHeight)||20;
+  if(cover&&p.clientHeight<Math.min(natural,line*4)){cover.hidden=true}
+  if(p.scrollHeight>p.clientHeight+1||card.scrollHeight>card.clientHeight+1){
+   more.hidden=false;
+   if(cover&&(card.scrollHeight>card.clientHeight+1||p.clientHeight<line*4))cover.hidden=true;
+   const lines=Math.max(1,Math.floor((p.clientHeight+1)/line));p.style.webkitLineClamp=String(lines);p.style.maxHeight=(lines*line)+"px";
+  }
+ }
  picture(item,cls="nh-print"){const b=button(cls,"",()=>this.viewMedia(item));b.setAttribute("aria-label",item.media_kind==="video"?"Play video":"Open photograph");const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.onerror=()=>{image.remove();b.textContent="Open memory"};b.append(image)}else b.textContent="Open memory";if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b}
- renderAlbum(){const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
+ renderAlbum(){this.card.append(el("small","nh-kicker","Through our eyes"),el("h2","","Photos and videos"));const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill nh-gallery-action","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
  modal(title,full=false){if(this.dialog.open)this.dialog.close();this.dialog.className=full?"nh-full":"";this.dialog.replaceChildren();if(title)this.dialog.append(el("h2","",title));const close=button("nh-close","×",()=>this.dialog.close());close.setAttribute("aria-label","Close");this.dialog.append(close);this.dialog.showModal();this.updateMotion();return this.dialog}
  readMore(s){const d=this.modal(s.heading||s.title||s.label);let p=el("p","",s.copy);p.style.whiteSpace="pre-line";d.append(p);if(s.credit)d.append(el("p","nh-credit",s.credit))}
  menu(){
@@ -176,7 +188,7 @@ class NestHomeJourney {
    let page=1,loadMore=null,seen=new Set();
    const current=()=>this.active&&this.rev===rev&&d.open&&grid.isConnected;
    const fetchPage=async()=>{if(!current())return;status.textContent="Opening memories…";if(loadMore)loadMore.disabled=true;
-    try{const r=await this.get("/child_media_gallery",{student_id:student,attendance_id:attendance,page});if(!current())return;for(const item of arr(r.media)){if(!seen.has(item.id)){seen.add(item.id);grid.append(this.picture(item))}}status.textContent=seen.size+" of "+r.total_media+" memories";if(loadMore)loadMore.remove();if(r.next_page!=null){page=r.next_page;loadMore=button("nh-pill","Show more",fetchPage);d.append(loadMore)}}
+    try{const r=page===1?await this.firstGallery(this.day):await this.get("/child_media_gallery",{student_id:student,attendance_id:attendance,page});if(!current())return;for(const item of arr(r.media)){if(!seen.has(item.id)){seen.add(item.id);grid.append(this.picture(item))}}status.textContent=seen.size+" of "+r.total_media+" memories";if(loadMore)loadMore.remove();if(r.next_page!=null){page=r.next_page;loadMore=button("nh-pill","Show more",fetchPage);d.append(loadMore)}}
     catch(e){if(!current())return;if(e.status===401){this.onSignOut();return}status.textContent="Couldn't load the memories.";if(loadMore)loadMore.remove();loadMore=button("nh-pill","Try again",fetchPage);d.append(loadMore)}
    };await fetchPage();
  }
