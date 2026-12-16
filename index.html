@@ -117,6 +117,7 @@
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
+  <link rel="stylesheet" href="journey.css">
 </head>
 <body>
   <main class="layout">
@@ -180,6 +181,8 @@
     </section>
   </main>
 
+  <section id="nh-stage" hidden aria-label="Your child’s journey"></section>
+  <script src="journey.js"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
@@ -232,6 +235,7 @@
       } finally { clearTimeout(timer); }
     }
     function signOut() {
+      journey.close();
       saveToken(null);
       account = null;
       passwordRequired = false;
@@ -243,6 +247,7 @@
       showView("login");
     }
     function openPassword(required) {
+      journey.close();
       passwordRequired = required;
       clearPasswords("password-form");
       errorText("password-error","");
@@ -260,6 +265,7 @@
       $("account-title").textContent = firstName ? "Welcome, " + firstName : "Welcome home";
       errorText("account-message",notice || "");
       showView("account");
+      journey.open();
     }
     async function restore(notice) {
       showView("loading");
@@ -331,7 +337,11 @@
     $("logout").addEventListener("click",signOut);
     $("retry-logout").addEventListener("click",signOut);
     $("retry").addEventListener("click",() => restore());
+    const journey = new window.NestHomeJourney($("nh-stage"),request,signOut,() => openPassword(false));
+    document.addEventListener("visibilitychange",() => { if (journey.active) journey.updateMotion(); });
+    window.addEventListener("resize",() => { if (journey.active) journey.updateMotion(); });
     restore();
   </script>
 </body>
 </html>
+
