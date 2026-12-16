@@ -49,15 +49,71 @@
     .loading{min-height:160px;display:grid;place-content:center;text-align:center;color:var(--muted)}
     .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;margin:0 auto 15px;animation:rotate .8s linear infinite}
     @keyframes rotate{to{transform:rotate(360deg)}}
-    .footer{max-width:1250px;margin:0 auto;padding:0 24px 20px;text-align:center;color:var(--muted);font-size:12px}
     .account-actions{display:grid;gap:10px}
     .secondary{background:var(--soft);color:var(--primary)}
     .secondary:hover:not(:disabled){background:#d9e7d8}
+    .layout{padding-block:clamp(12px,3dvh,36px)}
+    .panel{padding-block:clamp(18px,4dvh,42px)}
     @media(max-width:760px){
-      .layout{min-height:calc(100dvh - 43px);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:24px;padding:30px 22px 18px}
-      .brand{margin-bottom:25px}.welcome{font-size:40px;letter-spacing:-1.6px;margin-bottom:10px}.intro{font-size:14px;margin:0}.decoration{display:none}
-      .panel{max-width:none;padding:26px 22px;border-radius:22px;box-shadow:0 14px 40px #3d514512}.panel h1,.panel h2{font-size:24px}.lede{margin-bottom:22px}
-      .footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+      .layout{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4dvh,26px);padding:16px clamp(12px,4vw,22px);max-width:508px}
+      .identity,.panel{width:100%;max-width:none}
+      .brand{margin-bottom:18px}
+      .welcome{font-size:clamp(30px,8vw,40px);letter-spacing:-1.4px;margin-bottom:8px}
+      .intro{font-size:14px;margin:0;max-width:none}
+      .decoration{display:none}
+      .panel{padding:22px clamp(16px,5vw,24px);border-radius:22px;box-shadow:0 14px 40px #3d514512}
+      .panel h2{font-size:23px}
+      .lede{margin-bottom:16px}
+      .field{margin-bottom:14px}
+      .layout:has(#password-view:not([hidden])) .intro{display:none}
+      .layout:has(#password-view:not([hidden])) .welcome{margin:0;font-size:clamp(25px,6vw,32px)}
+    }
+    @media(max-height:740px),(max-width:760px) and (max-height:810px){
+      .layout{padding-block:10px;gap:14px}
+      .brand{margin-bottom:0}
+      .welcome,.intro,.decoration{display:none}
+      .panel{padding-block:18px}
+      .panel h2{font-size:22px;margin-bottom:6px}
+      .lede,.field{margin-bottom:12px}
+      label{margin-bottom:4px}
+      input,.button{min-height:44px;padding-block:9px}
+      .link{padding-block:9px}
+      .notice,.error{margin:6px 0}
+    }
+    @media(max-height:615px){
+      .layout{padding-block:6px;gap:8px}
+      .panel{padding-block:12px}
+      .lede{display:none}
+      .field{margin-bottom:8px}
+      .brand-caption,.fine{display:none}
+      .wordmark{font-size:26px}
+      .nest-mark{width:36px;height:36px;transform:scale(.85)}
+      .nest-mark::before{left:3px;bottom:6px}
+      .nest-mark::after{left:15px;top:8px}
+    }
+    @media(max-height:510px){
+      .identity{display:none}
+      .layout{display:grid;grid-template-columns:1fr;justify-items:center;padding:5px 10px}
+      .panel{justify-self:center;padding:10px 16px}
+      .panel h2{font-size:20px}
+      .link{padding-block:6px}
+    }
+    @media(max-height:440px) and (min-width:500px){
+      .panel{max-width:740px}
+      #password-form,#login-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:end}
+      #password-form .field:first-child,#login-submit,.error{grid-column:1/-1}
+      #password-form .button{grid-column:1/-1}
+      .field{margin-bottom:6px}
+      .notice{padding:6px 10px}
+    }
+    @media(max-width:760px){
+      .layout:has(#help-text:not([hidden])) .intro{display:none}
+    }
+    @media(max-height:350px) and (min-width:500px){
+      .panel{padding-block:5px}
+      input,.button{min-height:40px;padding-block:6px}
+      .error{margin:0 0 4px}
+      .link{padding-block:4px}
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
@@ -98,7 +154,7 @@
         <p id="password-description" class="lede">For your family's privacy, please choose a new password before continuing.</p>
         <form id="password-form">
           <div class="field"><label for="current-password">Current password</label><div class="password-wrap"><input id="current-password" type="password" autocomplete="current-password" required><button class="toggle" type="button" data-toggle="current-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-          <div class="field"><label for="new-password">New password</label><div class="password-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="6" required><button class="toggle" type="button" data-toggle="new-password" aria-label="Show password" aria-pressed="false">Show</button></div><p class="fine">Use at least 6 characters.</p></div>
+          <div class="field"><label for="new-password">New password (6+ characters)</label><div class="password-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="6" required><button class="toggle" type="button" data-toggle="new-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
           <div class="field"><label for="confirm-password">Confirm new password</label><div class="password-wrap"><input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required><button class="toggle" type="button" data-toggle="confirm-password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
           <p id="password-error" class="error" role="alert" hidden></p>
           <button id="password-submit" class="button" type="submit">Save password</button>
@@ -123,7 +179,7 @@
       </div>
     </section>
   </main>
-  <footer class="footer">The Little Nest Playschool</footer>
+
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
