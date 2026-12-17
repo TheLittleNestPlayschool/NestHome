@@ -224,7 +224,7 @@ class NestHomeAlbum{
    const media=reply.media;if(!media||String(media.id)!==String(m.id)||!safeURL(media.media_url))throw Error("Media unavailable");
    s.detail={media:{...m,...media},url:safeURL(media.media_url),until:Date.now()+Math.min(8*60,Math.max(30,Number(reply.expires_in||900)-30))*1000};
    const video=isVideo(s.detail.media),v=el(video?"video":"img","na-full-media");
-   v.referrerPolicy="no-referrer";v.draggable=false;if(video){v.controls=true;v.playsInline=true;v.preload="metadata"}else v.alt="A memory from "+displayDate(s.date);
+   v.referrerPolicy="no-referrer";v.draggable=false;if(video){v.controls=true;v.playsInline=true;v.preload="metadata"}else{v.crossOrigin="anonymous";v.alt="A memory from "+displayDate(s.date)}
    v.onerror=()=>{if(this.current(s)&&seq===s.selection&&!s.composer){s.viewer.replaceChildren(el("p","","This memory could not be opened."),button("nh-pill","Try again",()=>this.select(s,i)))}};
    v.src=s.detail.url;s.viewer.replaceChildren(v);s.download.disabled=false;s.post.hidden=video;s.post.disabled=video;
   }catch(e){
@@ -247,7 +247,7 @@ class NestHomeAlbum{
    detail=await this.freshDetail(s,seq);if(!this.current(s)||seq!==s.selection)return;
    // Avoid buffering a very large video in mobile browser memory.
    if(isVideo(detail.media)&&Number(detail.media.file_size)>64*1024*1024)throw Error("Large video");
-   const r=await fetch(detail.url,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",signal:s.abort.signal});
+   const r=await fetch(detail.url,{mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:s.abort.signal});
    if(!r.ok)throw Error("Download unavailable");const blob=await r.blob();
    if(!this.current(s)||seq!==s.selection)return;
    downloadBlob(blob,filename(detail.media,s.date));s.actionInfo.textContent="Download requested.";
@@ -272,7 +272,7 @@ class NestHomeAlbum{
      detail={media:{...m,...r.media},url:safeURL(r.media.media_url)};
      const expected=Number(detail.media.file_size)||0;
      if(expected>ZIP_LIMIT-total||isVideo(detail.media)&&expected>64*1024*1024)throw Error("Too large");
-     const response=await fetch(detail.url,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",signal:s.abort.signal});
+     const response=await fetch(detail.url,{mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:s.abort.signal});
      if(!response.ok)throw Error("Unavailable");
      const advertised=Number(response.headers?.get("content-length"))||0;
      if(advertised>ZIP_LIMIT-total)throw Error("Too large");
@@ -315,7 +315,7 @@ class NestHomeAlbum{
   chooseFormat("facebook");
   check.onchange=()=>this.composerButtons(c);caption.oninput=()=>{if(c.photo&&c.logo)this.renderPost(s,c)};
   try{
-   const detail=await this.freshDetail(s,seq);const res=await fetch(detail.url,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer",signal:s.abort.signal});if(!res.ok)throw Error("Photo unavailable");
+   const detail=await this.freshDetail(s,seq);const res=await fetch(detail.url,{mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:s.abort.signal});if(!res.ok)throw Error("Photo unavailable");
    const blob=await res.blob();if(!live())return;
    const [photo,logo]=await Promise.all([imageFromBlob(blob),loadImage("assets/nh_logo.webp")]);if(!live())return;
    c.photo=photo;c.logo=logo;preview.replaceChildren(c.canvas);this.renderPost(s,c);
