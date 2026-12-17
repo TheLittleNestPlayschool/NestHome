@@ -12,6 +12,7 @@ const settings = [
 ["rice_fields","The Rice Fields","birds,dragonflies"],
 ["sunset_garden","The Sunset Garden","fireflies"]
 ].map(([slug,name,motion],i)=>({src:"assets/backgrounds/nh_bg_"+String(i+1).padStart(2,"0")+"_"+slug+".webp",name,motion}));
+const growthTheme={src:"assets/backgrounds/nh_bg_11_growing_garden.webp",name:"The Growing Garden",motion:"butterflies,birds,leaves"};
 const text=v=>typeof v==="string"?v.trim():"";
 const arr=v=>Array.isArray(v)?v:[];
 const dateString=(value)=>{if(!value)return "";const d=new Date(String(value).slice(0,10)+"T12:00:00");return isNaN(+d)?String(value):d.toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
@@ -164,7 +165,7 @@ class NestHomeJourney {
  async openGrowth(retry=false){
   if(!this.child||this.loadingDay||(this.mode==="growth"&&!retry))return;
   if(!retry)this.daily={day:this.day,dayIndex:this.dayIndex,step:this.step,stops:this.stops,theme:this.theme,mediaData:this.mediaData,mediaFailed:this.mediaFailed};
-  const rev=++this.rev,id=this.child.id,theme=settings[8];this.setMode("growth");this.loadingDay=true;this.stops=[];this.growthModel=null;
+  const rev=++this.rev,id=this.child.id,theme=growthTheme;this.setMode("growth");this.loadingDay=true;this.stops=[];this.growthModel=null;
   this.sessionDate.textContent="My growth";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false;this.status("Look how I’ve grown","Finding "+titleForChild(this.child)+"’s milestones…");
   const art=this.preloadPainting(theme);
   try{
