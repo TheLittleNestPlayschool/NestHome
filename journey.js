@@ -253,9 +253,23 @@ class NestHomeJourney {
   const detail=(container,label,value)=>{if(!text(value))return;const row=el("div","nh-account-detail");row.append(el("span","",label),el("strong","",value));container.append(row)};
   profile.append(el("h3","","Parent profile"));if(name)profile.append(el("p","nh-account-person",name));
   detail(profile,"User ID",text(user.user_id));
-  detail(profile,"Email",text(parent.email)||text(user.email)||"Not provided");
-  detail(profile,"Mobile number",text(parent.cellphone)||text(parent.mobile_number)||text(parent.phone)||text(user.cellphone)||text(user.mobile_number)||text(user.phone)||"Not provided");
-  detail(profile,"Update contact details","Coming soon");body.append(profile);
+  detail(profile,"Email",text(user.email)||text(parent.email)||"Not provided");
+  detail(profile,"Mobile number",text(user.cell)||text(user.cellphone)||text(user.mobile_number)||text(user.phone)||text(parent.phone)||text(parent.cellphone)||text(parent.mobile_number)||"Not provided");
+  profile.append(button("nh-account-password","Edit account details",()=>{
+   const form=el("form","nh-account-edit"),email=el("input"),mobile=el("input"),message=el("p","nh-account-secondary"),save=el("button","nh-account-password","Save changes");
+   const field=(label,input)=>{const wrap=el("label","nh-account-edit-field");wrap.append(el("span","",label),input);return wrap};
+   email.type="email";email.required=true;email.autocomplete="email";email.value=text(user.email)||text(parent.email);
+   mobile.type="tel";mobile.required=true;mobile.autocomplete="tel";mobile.value=text(user.cell)||text(user.cellphone)||text(user.mobile_number)||text(user.phone)||text(parent.phone)||text(parent.cellphone)||text(parent.mobile_number);
+   save.type="submit";message.setAttribute("role","status");
+   form.append(field("Email",email),field("Mobile number",mobile),save,button("nh-account-password","Change password",()=>this.onPassword()),button("nh-account-password","Cancel",()=>{d.close();this.openAccountMenu()}),message);
+   profile.replaceChildren(el("h3","","Edit account details"),form);email.focus();
+   form.addEventListener("submit",async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;message.textContent="Saving…";try{
+    const result=await this.request("/update_contact_details",{method:"POST",body:{email:email.value.trim(),mobile:mobile.value.trim()}});
+    if(!result.success)throw Error("Save failed");
+    Object.assign(user,{email:result.email,cell:result.mobile});Object.assign(parent,{email:result.email,phone:result.mobile});
+    if(this.active&&d.open&&form.isConnected){d.close();this.openAccountMenu()}
+   }catch(error){message.textContent="Unable to save your details. Please try again."}finally{save.disabled=false}});
+  }));body.append(profile);
   const family=el("section","nh-account-panel");family.append(el("h3","","Your children"));
   const children=this.children.length?this.children:(this.child?[this.child]:[]);
   children.forEach(c=>{
@@ -289,7 +303,7 @@ class NestHomeJourney {
   const email=text(branch.franchise_email);if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))linkDetail("Email",email,"mailto:"+email);
   linkDetail("Facebook","Visit Facebook page",webLink(branch.social_fb));
   linkDetail("Directions","Get directions",webLink(branch.google_maps_link));body.append(contact);
-  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account & security"),button("nh-account-password","Change password",()=>this.onPassword()));body.append(actions);
+  
   const nav=el("nav","nh-chapter-nav na-context-nav nh-account-nav"),line=el("div","nh-nav-line");
   nav.setAttribute("aria-label","Account navigation");
   const back=button("nh-nav-origin",this.mode==="growth"?"← Back to growth":"← Back to journey",()=>d.close());
