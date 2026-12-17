@@ -53,8 +53,8 @@ function buildStops(day,media,child) {
 class NestHomeJourney {
  constructor(root,request,onSignOut,onPassword,onReady){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.onReady=onReady;this.initialLoading=false;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
- open(){this.close();this.active=true;this.initialLoading=true;this.root.inert=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
- close(){this.active=false;this.initialLoading=false;this.root.inert=false;this.album?.close();this.history?.close();this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
+ open(account=null){this.close();this.account=account;this.active=true;this.initialLoading=true;this.root.inert=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
+ close(){this.active=false;this.initialLoading=false;this.root.inert=false;this.album?.close();this.history?.close();this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.account=null;this.parentProfile=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
  make(){
   this.root.replaceChildren();
   this.phone=el("div");this.phone.id="nh-phone";
@@ -113,7 +113,7 @@ class NestHomeJourney {
  fail(error,retry){if(error?.status===401){this.onSignOut();return}this.status("Let’s try again","We couldn't open these memories right now.",retry)}
  async loadFamily(){
    const rev=++this.rev;this.status("Opening NestHome","Finding your family's memories…");
-   try{const r=await this.get("/my_children");if(rev!==this.rev||!this.active)return;this.children=arr(r.children);if(!this.children.length){this.openEmptyJourney();return}
+   try{const r=await this.get("/my_children");if(rev!==this.rev||!this.active)return;this.children=arr(r.children);this.parentProfile=r.parent&&typeof r.parent==="object"?r.parent:null;if(!this.children.length){this.openEmptyJourney();return}
    await this.loadChild(this.children[0])}catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadFamily())}
  }
  async loadChild(child){
@@ -240,10 +240,40 @@ class NestHomeJourney {
  }
  openAccountMenu(){
   if(!this.active||this.loadingDay||this.dialog.open)return;
-  const d=this.dialog;d.className="nh-account-dialog";d.setAttribute("aria-label","Account");d.replaceChildren();
-  const heading=el("h2","","Your account"),actions=el("div","nh-account-menu");
-  actions.append(button("nh-family-item","Change password",()=>this.onPassword()),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()),button("nh-pill nh-account-cancel","Close",()=>d.close()));
-  d.append(heading,actions);d.showModal();this.updateMotion()
+  const d=this.dialog;d.className="nh-album nh-account-screen";d.setAttribute("aria-label","Your account");d.replaceChildren();
+  const header=el("header","na-head nh-account-head"),brand=el("div","nh-account-brand"),mark=el("img","nh-brand-mark"),heading=el("div");
+  mark.src="assets/nh_logo.webp";mark.alt="";heading.append(el("h2","","Your account"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,heading);header.append(brand);
+  const body=el("div","nh-account-scroll"),profile=el("section","nh-account-panel"),user=this.account||{},parent=this.parentProfile||user.parent||{};
+  const fullName=p=>text(p.full_name)||text(p.name)||[text(p.first_name),text(p.last_name)].filter(Boolean).join(" ");
+  const name=fullName(parent)||fullName(user);
+  const detail=(container,label,value)=>{if(!text(value))return;const row=el("div","nh-account-detail");row.append(el("span","",label),el("strong","",value));container.append(row)};
+  profile.append(el("h3","","Parent profile"));if(name)profile.append(el("p","nh-account-person",name));
+  detail(profile,"User ID",text(user.user_id));
+  detail(profile,"Email",text(parent.email)||text(user.email));
+  detail(profile,"Mobile number",text(parent.cellphone)||text(parent.mobile_number)||text(parent.phone)||text(user.cellphone)||text(user.mobile_number)||text(user.phone));
+  if(profile.children.length>1)body.append(profile);
+  const family=el("section","nh-account-panel");family.append(el("h3","","Your children"));
+  const children=this.children.length?this.children:(this.child?[this.child]:[]);
+  children.forEach(c=>{
+   const current=String(c.id)===String(this.child?.id),child=current?{...c,...this.child}:c,kid=el("div","nh-account-child");
+   const full=text(child.name)||titleForChild(child),preferred=text(child.preferred_name);
+   kid.append(el("p","nh-account-person",preferred||full));
+   if(preferred&&full!==preferred)kid.append(el("p","nh-account-secondary",full));
+   const start=text(child.start_date);if(start&&/^\d{4}-\d{2}-\d{2}/.test(start)){const date=new Date(start.slice(0,10)+"T12:00:00");if(!isNaN(+date))detail(kid,"Joined the Nest",date.toLocaleDateString("en-PH",{month:"long",day:"numeric",year:"numeric"}))}
+   detail(kid,"Playschool",text(child.franchise_name)||text(child.branch_name));
+   if(!current)kid.append(button("nh-family-item","Open "+titleForChild(child)+"’s journey",()=>{d.close();this.loadChild(c)}));
+   family.append(kid)
+  });
+  if(!children.length)family.append(el("p","nh-account-secondary","No children are linked to this account yet."));
+  body.append(family);
+  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account settings"),button("nh-family-item","Change password",()=>this.onPassword()),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));body.append(actions);
+  const nav=el("nav","nh-chapter-nav na-context-nav nh-account-nav"),line=el("div","nh-nav-line");
+  nav.setAttribute("aria-label","Account navigation");
+  const back=button("nh-nav-origin",this.mode==="growth"?"← Back to growth":"← Back to journey",()=>d.close());
+  line.append(back,el("span","nh-nav-name","Account"));nav.append(line);
+  if(this.stops?.length){const dots=this.makeChapterDots(this.stops,this.step,i=>{d.close();this.step=i;this.render(true)});nav.append(dots);d.append(header,body,nav);d.showModal();this.centerChapterDot(dots,this.step)}
+  else{d.append(header,body,nav);d.showModal()}
+  this.updateMotion()
  }
  updateHeader(s){
   const family=s.type==="family",growth=this.mode==="growth";

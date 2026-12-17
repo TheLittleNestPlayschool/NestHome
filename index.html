@@ -114,7 +114,7 @@
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
-  <link rel="stylesheet" href="journey.css?v=13">
+  <link rel="stylesheet" href="journey.css?v=14">
 </head>
 <body>
   <div id="loading-view" class="loading" role="status"><img class="loading-logo" src="assets/nh_logo.webp" alt="" aria-hidden="true"><span>Opening NestHome…</span></div>
@@ -182,7 +182,7 @@
   <script src="growth.js?v=4"></script>
   <script src="album.js?v=4"></script>
   <script src="history.js?v=1"></script>
-  <script src="journey.js?v=13"></script>
+  <script src="journey.js?v=14"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
@@ -266,7 +266,7 @@
       $("account-title").textContent = firstName ? "Welcome, " + firstName : "Welcome home";
       errorText("account-message",notice || "");
       showView("loading");
-      journey.open();
+      journey.open(user);
     }
     async function restore(notice) {
       showView("loading");

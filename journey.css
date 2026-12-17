@@ -304,3 +304,24 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .nh-history-info{padding:8px 3px;color:#627660;font-size:12px;line-height:1.4}
 .nh-history-info:empty{display:none}
 #nh-stage .nh-history-more{margin-top:4px;width:100%;min-height:38px}
+
+/* Account remains a quiet, readable part of NestHome, with its own scroll area. */
+#nh-stage #nh-modal.nh-account-screen[open]{background:#eef3e5}
+.nh-account-head{padding-inline:18px;background:#f8f8ed}
+.nh-account-brand{display:flex;align-items:center;gap:10px}
+#nh-stage .nh-account-brand .nh-brand-mark{width:44px;height:44px;border-radius:50%;object-fit:contain;flex:none}
+.nh-account-brand .nh-brand-caption{margin-top:3px;display:block;letter-spacing:.035em}
+.nh-account-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px clamp(14px,4vw,24px);display:flex;flex-direction:column;gap:12px}
+.nh-account-panel{display:flex;flex-direction:column;flex-shrink:0;gap:9px;padding:17px;background:#f9faf2;border:1px solid #d3deca;border-radius:7px;color:#244331}
+#nh-stage .nh-account-panel h3{margin:0;font-size:13px;line-height:1.4;font-weight:700;color:#49694c}
+#nh-stage .nh-account-person{margin:0;font:400 24px/1.2 Georgia,serif;color:#1d3d2d;overflow-wrap:anywhere}
+#nh-stage .nh-account-secondary{margin:0;font-size:14px;line-height:1.4;color:#4c6653;overflow-wrap:anywhere}
+.nh-account-detail{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #dce4d3;font-size:13px;line-height:1.4}
+.nh-account-detail span{color:#537052;flex-shrink:0}
+.nh-account-detail strong{text-align:right;font-weight:600;color:#244331;min-width:0;overflow-wrap:anywhere}
+.nh-account-child{display:flex;flex-direction:column;gap:7px;padding-top:6px}
+.nh-account-child+.nh-account-child{border-top:1px solid #d3deca;padding-top:13px}
+#nh-stage .nh-account-actions button{min-height:44px;width:100%}
+#nh-stage .nh-account-actions .nh-primary{background:#486e55;color:white;box-shadow:none}
+.nh-account-nav{width:calc(100% - 28px);max-width:100%;margin-top:3px}
+@media(max-height:600px){.nh-account-scroll{padding-block:8px;gap:8px}.nh-account-panel{padding:12px;gap:7px}}
