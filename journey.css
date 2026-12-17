@@ -1,23 +1,31 @@
 body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage{position:fixed;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:#e0e7d4;color:#17382b;font-family:system-ui,sans-serif}
-#nh-phone{--nh-head:calc(64px + env(safe-area-inset-top));height:100%;width:min(100%,560px);container-type:size;position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;box-shadow:0 0 60px #34473540;background:#ece5ce}
+#nh-phone{--nh-head:calc(68px + env(safe-area-inset-top));height:100%;width:min(100%,560px);container-type:size;position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;box-shadow:0 0 60px #34473540;background:#ece5ce}
 #nh-paint,.nh-outgoing{position:absolute;height:100%;min-width:100%;width:auto;max-width:none;left:0;top:0;object-fit:cover;pointer-events:none;will-change:transform}
 #nh-air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #nh-phone::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,#172a1c55);pointer-events:none;z-index:1}
 #nh-stage button{font:inherit;border:0;cursor:pointer;color:inherit;min-height:40px}
 #nh-stage button:focus-visible{outline:3px solid #f1b56d;outline-offset:2px}
-.nh-header{position:absolute;left:0;right:0;padding-inline:5%;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:4;background:#faf7ebf5;color:#224736}
-.nh-header{top:0;height:var(--nh-head);padding-top:env(safe-area-inset-top);border-bottom:1px solid #d3dbcb;box-shadow:0 2px 14px #243d2714}
-.nh-logo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font:24px/1 Georgia,serif;white-space:nowrap;letter-spacing:-.7px;margin-right:auto}
-.nh-brand-name{display:block}
-.nh-session-date{font:650 12px/1.2 system-ui,sans-serif;letter-spacing:0;color:#345b43;white-space:nowrap}
-#nh-stage .nh-icon{display:grid;place-items:center;background:transparent;color:#214a37;border-radius:8px;width:42px;height:42px;min-width:42px;padding:0}
-.nh-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#nh-card{position:absolute;z-index:2;top:calc(var(--nh-head) + 16px);left:6%;width:88%;height:min(75cqh,calc(100% - var(--nh-head) - 42px - env(safe-area-inset-bottom)));padding:clamp(15px,5cqw,25px);border:1px solid #fff9;border-radius:6px;background:rgba(224,237,210,.70);box-shadow:0 8px 24px #142b1921;color:#102c20;text-shadow:0 0 5px #f5ffea85;touch-action:pan-y;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+/* A single calm header keeps the date visible without competing with the painting. */
+.nh-header{position:absolute;inset:0 0 auto;height:var(--nh-head);padding:env(safe-area-inset-top) 5% 0;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:4;background:#f8f8ed;color:#214333;border-bottom:1px solid #d1dbca;box-shadow:0 2px 14px #243d2714}
+.nh-logo{display:flex;align-items:center;gap:9px;min-width:0}
+#nh-stage .nh-brand-mark{width:35px;height:35px;border-radius:11px;background:#486e55;transform:none;flex:none}
+#nh-stage .nh-brand-mark::before{width:22px;height:10px;left:6px;bottom:8px;border-width:1.5px}
+#nh-stage .nh-brand-mark::after{width:6px;height:7px;left:15px;top:9px}
+.nh-brand-words{display:flex;flex-direction:column;min-width:0;gap:3px}
+.nh-brand-name{font:400 24px/1 Georgia,serif;letter-spacing:-.8px;white-space:nowrap}
+.nh-brand-caption{font:550 8px/1.15 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;color:#54705b}
+#nh-stage .nh-header-menu{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;padding:5px 0 5px 6px;background:transparent;color:#264837;text-align:right;flex-shrink:0}
+.nh-header-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+.nh-session-date{font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap}
+.nh-header-label{font:550 11px/1.2 system-ui,sans-serif;color:#55735d;white-space:nowrap}
+.nh-calendar-mark{width:33px;height:33px;border:1px solid #cbd9c4;background:#e6eddd;border-radius:8px;display:grid;place-items:center;flex:none}
+.nh-calendar-mark svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#nh-card{position:absolute;z-index:2;top:calc(var(--nh-head) + 16px);left:6%;width:88%;height:min(75cqh,calc(100% - var(--nh-head) - 42px - env(safe-area-inset-bottom)));padding:clamp(15px,5cqw,25px);border:1px solid #fff9;border-radius:6px;background:rgba(235,244,224,.88);box-shadow:0 8px 24px #142b1921;color:#173528;text-shadow:none;touch-action:pan-y;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #nh-card h1,#nh-card h2{font:400 clamp(23px,7.8cqw,35px)/1.12 Georgia,serif;letter-spacing:-.65px;margin:0;overflow-wrap:anywhere;flex-shrink:0}
-.nh-kicker{font-size:10px;font-weight:750;letter-spacing:1.1px;text-transform:uppercase;display:block;color:#274d34;flex-shrink:0}
+.nh-kicker{font-size:11px;font-weight:750;letter-spacing:1.1px;text-transform:uppercase;display:block;color:#274d34;flex-shrink:0}
 #nh-card strong{font-size:clamp(14px,4cqw,17px);line-height:1.3;flex-shrink:0;overflow-wrap:anywhere}
-.nh-copy{font-size:clamp(14px,4.2cqw,18px);line-height:1.45;margin:0;white-space:pre-line;overflow-wrap:anywhere;display:block;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;flex:0 1 auto;min-height:0}
+.nh-copy{font-size:clamp(15px,4.2cqw,18px);line-height:1.48;margin:0;white-space:pre-line;overflow-wrap:anywhere;display:block;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;flex:0 1 auto;min-height:0}
 #nh-stage .nh-pill{background:#fdfbf1ed;border-radius:6px;padding:8px 12px;box-shadow:0 2px 9px #243d2720;font-size:13px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-shadow:none;flex-shrink:0}
 .nh-credit{font:italic 14px Georgia,serif;text-align:left;margin:0;flex-shrink:0}
 .nh-prints{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:6px;flex:1 1 0;min-height:0;overflow:hidden}
@@ -32,9 +40,6 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .nh-cover{margin-top:auto;max-width:100%;width:100%;min-height:0!important;height:min(26cqh,220px);flex:0 0 auto;border-radius:4px;overflow:hidden;touch-action:pan-y;display:flex;position:relative;padding:3px!important;background:#faf5e6;border:0;box-shadow:0 2px 8px #31433220}
 .nh-cover img{width:100%;height:100%;object-fit:cover}
 .nh-cover .nh-video{position:absolute;bottom:8px;right:12px;color:#fff;text-shadow:0 1px 4px #000}
-#nh-phone.nh-bare #nh-card,#nh-phone.nh-bare .nh-logo,#nh-phone.nh-bare #nh-menu,#nh-phone.nh-bare::after{display:none}
-#nh-phone.nh-bare .nh-header{justify-content:flex-end;background:transparent;box-shadow:none;border:0}
-#nh-phone.nh-bare .nh-header .nh-icon{background:#faf7ebef}
 #nh-stage dialog{position:fixed;max-height:90dvh;width:min(92vw,440px);border:0;border-radius:20px;background:#fbf8ec;color:#17382b;padding:22px;box-shadow:0 12px 50px #152a2540;overflow:auto}
 #nh-stage dialog::backdrop{background:#152c1f9c}
 #nh-stage dialog h2{font:26px Georgia,serif;margin:0 46px 15px 0}
@@ -47,18 +52,14 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage .nh-media-grid .nh-print{aspect-ratio:1.15;grid-row:auto!important;transform:none!important;border-width:4px!important}
 .nh-message{position:absolute;z-index:3;top:50%;transform:translateY(-50%);left:7%;width:86%;background:#faf7eaf5;padding:24px;border-radius:22px;text-align:center;box-shadow:0 10px 30px #1e39282c}
 .nh-message h2{font:26px Georgia,serif;margin:4px 0 12px}
-@container(width < 355px){.nh-header{gap:3px;padding-inline:4%}.nh-logo{font-size:21px}.nh-session-date{font-size:11px}.nh-header .nh-icon{width:37px!important;height:40px!important;min-width:37px!important}}
 @container(height < 650px){#nh-card{padding:13px;gap:6px;height:calc(100% - var(--nh-head) - 38px - env(safe-area-inset-bottom))}#nh-card h1,#nh-card h2{font-size:23px}.nh-copy{font-size:14px;line-height:1.4}.nh-cover{height:19cqh;min-height:0!important}}
 @media (orientation:landscape) and (max-height:600px){
  #nh-phone{width:100%;--nh-head:calc(52px + env(safe-area-inset-top))}
  #nh-card{top:calc(var(--nh-head) + 8px);left:4%;width:65%;height:calc(100% - var(--nh-head) - 24px - env(safe-area-inset-bottom));padding:10px 14px;gap:5px}
  #nh-card h1,#nh-card h2{font-size:22px}.nh-copy{font-size:14px;line-height:1.35}.nh-cover{display:none}
- .nh-logo{font-size:21px}.nh-session-date{font-size:11px}
+ .nh-brand-name{font-size:21px}.nh-session-date{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#nh-paint{transition:none!important}}
-#nh-stage .nh-mode{background:#dfe8d6;color:#294a34;border:1px solid #bdc9b1;font-size:13px;font-weight:700;border-radius:6px;padding:0 9px;min-width:55px;white-space:nowrap}
-#nh-stage .nh-mode:disabled{opacity:.5;cursor:default}
-#nh-phone.nh-bare .nh-mode{display:none}
 #nh-card.nh-development{gap:12px}
 .ng-body{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;flex:1 1 auto}
 .ng-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex-shrink:0}
@@ -80,7 +81,6 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .ng-event{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-bottom:1px solid #cbd6c0}
 .ng-event:last-child{border-bottom:0}
 .ng-event span{font-size:11px;color:#4d6a52}
-@container(width < 355px){#nh-stage .nh-mode{font-size:12px;min-width:47px;padding:0 6px}}
 @container(height < 650px){#nh-card.nh-development,.ng-body{gap:7px}.ng-domain,.ng-celebration{padding:8px;gap:4px}.ng-garden{gap:3px}.ng-plant-art{width:min(100%,62px)}.ng-milestone{font-size:16px}.ng-small{font-size:11px}.ng-explain{font-size:13px}.ng-stat{padding:6px 3px}}
 @media (orientation:landscape) and (max-height:600px){.ng-garden{grid-template-columns:repeat(9,minmax(0,1fr));align-items:center}.ng-plant-art{width:min(100%,55px)}.ng-plant{font-size:10px}.ng-domains:has(.ng-domain:nth-child(2)){display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}.ng-body{gap:6px}.ng-domain,.ng-celebration{padding:7px}.ng-milestone{font-size:15px}.ng-body:has(.ng-celebration){display:grid;grid-template-columns:1fr 1fr;align-items:start}}
 @container(height < 650px) and (width < 355px){.ng-domain{padding:7px;gap:3px}.ng-domains{gap:6px}.ng-plant-art{width:min(100%,59px)}}
@@ -96,15 +96,47 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage .nh-chapter-dot{display:grid;place-items:center;background:transparent;border-radius:6px;padding:0;min-height:29px;min-width:26px;width:26px;flex-shrink:0}
 .nh-dot-mark{display:block;width:7px;height:7px;background:#a8b79e;border-radius:999px;transition:width 140ms,background 140ms}
 .nh-chapter-dot[aria-current] .nh-dot-mark{width:18px;background:#3e684a}
-#nh-phone.nh-bare .nh-chapter-nav{display:none}
-#nh-stage .nh-growth-preview{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px 11px;background:#f9f8eced;border:1px solid #d1dbc2;border-radius:6px;flex-shrink:0;text-shadow:none;color:#284b37;min-height:56px}
-.nh-preview-sprout{width:31px;flex-shrink:0;color:#547744}
-.nh-preview-sprout svg{display:block;width:100%;height:auto}
-.nh-preview-words{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-.nh-preview-title{font:700 14px/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
-.nh-preview-sub{font:500 12px/1.25 system-ui,sans-serif;color:#4b6a52}
-.nh-preview-chevron{font:26px/1 Georgia,serif;color:#547744}
-.nh-message .nh-growth-preview{margin-top:14px}
 #nh-stage .nh-status-back{margin-top:10px}
-@container(height < 650px){#nh-card{height:calc(100% - var(--nh-head) - 16px - var(--nh-nav-space) - env(safe-area-inset-bottom))}.nh-preview-title{font-size:13px}.nh-preview-sub{font-size:11px}#nh-stage .nh-growth-preview{padding:7px 9px;gap:7px}.nh-preview-sprout{width:25px}}
 @media(orientation:landscape) and (max-height:600px){#nh-phone{--nh-nav-space:74px}#nh-card{height:calc(100% - var(--nh-head) - 8px - var(--nh-nav-space) - env(safe-area-inset-bottom))}.nh-chapter-nav{bottom:calc(6px + env(safe-area-inset-bottom))}}
+@container(width < 355px){
+ .nh-header{padding-inline:3.5%;gap:5px}
+ .nh-logo{gap:6px}
+ #nh-stage .nh-brand-mark{width:29px;height:29px;border-radius:9px}
+ #nh-stage .nh-brand-mark::before{width:18px;height:8px;left:5px;bottom:7px}
+ #nh-stage .nh-brand-mark::after{width:5px;height:6px;left:12px;top:7px}
+ .nh-brand-name{font-size:21px}
+ .nh-brand-caption{font-size:7px;letter-spacing:.2px}
+ .nh-session-date{font-size:11px}
+ .nh-header-label{font-size:10px}
+ #nh-stage .nh-header-menu{gap:5px;padding-left:3px}
+ .nh-calendar-mark{width:28px;height:28px}
+ .nh-calendar-mark svg{width:17px;height:17px}
+}
+@container(height < 650px){#nh-card{height:calc(100% - var(--nh-head) - 16px - var(--nh-nav-space) - env(safe-area-inset-bottom))}}
+/* Lifetime growth has its own chapter, with the same card surface and sizing. */
+.nh-growth-summary,.nh-family-body{display:flex;flex:1 1 0;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.nh-growth-summary .ng-metrics{margin-top:5px}
+#nh-card .nh-latest-milestone{gap:9px;padding:15px}
+#nh-card .nh-latest-milestone .ng-milestone{font-size:clamp(19px,5.5cqw,24px);line-height:1.25}
+#nh-stage .nh-primary{background:#486e55;color:#fff;border:1px solid #486e55;min-height:44px;font-size:14px;font-weight:650;box-shadow:none;border-radius:6px;display:flex;align-items:center;justify-content:center;text-shadow:none}
+#nh-stage .nh-primary:hover{background:#365741}
+#nh-stage .nh-growth-open{width:100%;margin-top:auto}
+.nh-family-section{display:flex;flex-direction:column;gap:7px;flex-shrink:0}
+.nh-family-section h3{font:700 13px/1.3 system-ui,sans-serif;color:#345740;margin:0 0 1px}
+#nh-stage .nh-family-item{padding:10px 12px;background:#f8faf1e8;border:1px solid #d2dec9;border-radius:6px;color:#213f2e;font-size:14px;line-height:1.35;font-weight:600;text-align:left;width:100%;flex-shrink:0}
+#nh-stage .nh-family-item[aria-current]{background:#d4e3c9;border-color:#a9c19e}
+.nh-account-actions{margin-top:auto}
+.ng-stat,.ng-domain,.ng-celebration{background:#f9faf1cf}
+#nh-stage dialog{background:#eff4e5;border:1px solid #e5eadb;border-radius:6px;color:#173528}
+@container(height < 650px){
+ .nh-growth-summary,.nh-family-body{gap:8px}
+ #nh-card .nh-latest-milestone{padding:9px;gap:5px}
+ .nh-family-section{gap:5px}
+ #nh-stage .nh-family-item{padding:7px 10px;min-height:37px}
+ #nh-stage .nh-primary{min-height:39px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #nh-card{height:calc(100% - var(--nh-head) - 8px - var(--nh-nav-space) - env(safe-area-inset-bottom))}
+ .nh-header{padding-inline:4%}
+ .nh-family-body{gap:8px}
+}
