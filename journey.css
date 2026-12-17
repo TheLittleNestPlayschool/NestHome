@@ -305,23 +305,31 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .nh-history-info:empty{display:none}
 #nh-stage .nh-history-more{margin-top:4px;width:100%;min-height:38px}
 
-/* Account remains a quiet, readable part of NestHome, with its own scroll area. */
-#nh-stage #nh-modal.nh-account-screen[open]{background:#eef3e5}
-.nh-account-head{padding-inline:18px;background:#f8f8ed}
-.nh-account-brand{display:flex;align-items:center;gap:10px}
-#nh-stage .nh-account-brand .nh-brand-mark{width:44px;height:44px;border-radius:50%;object-fit:contain;flex:none}
+/* Account uses the journey artwork, compact translucent cards, and fixed chapter navigation. */
+#nh-stage #nh-modal.nh-account-screen[open]{background:#ece5ce;isolation:isolate}
+.nh-account-paint{position:absolute;height:100%;min-width:100%;width:auto;max-width:none;left:0;top:0;object-fit:cover;pointer-events:none;z-index:-1}
+.nh-account-screen::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,#172a1c55);z-index:-1;pointer-events:none}
+.nh-account-head{height:calc(68px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 5% 0;background:#f8f8ed}
+.nh-account-brand{display:flex;align-items:center;gap:9px}
+#nh-stage .nh-account-brand .nh-brand-mark{width:40px;height:40px;border-radius:50%;object-fit:contain;flex:none}
+#nh-stage .nh-account-head h2{font:400 24px/1 Georgia,serif;margin:0;letter-spacing:-.6px}
 .nh-account-brand .nh-brand-caption{margin-top:3px;display:block;letter-spacing:.035em}
-.nh-account-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px clamp(14px,4vw,24px);display:flex;flex-direction:column;gap:12px}
-.nh-account-panel{display:flex;flex-direction:column;flex-shrink:0;gap:9px;padding:17px;background:#f9faf2;border:1px solid #d3deca;border-radius:7px;color:#244331}
-#nh-stage .nh-account-panel h3{margin:0;font-size:13px;line-height:1.4;font-weight:700;color:#49694c}
-#nh-stage .nh-account-person{margin:0;font:400 24px/1.2 Georgia,serif;color:#1d3d2d;overflow-wrap:anywhere}
-#nh-stage .nh-account-secondary{margin:0;font-size:14px;line-height:1.4;color:#4c6653;overflow-wrap:anywhere}
-.nh-account-detail{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #dce4d3;font-size:13px;line-height:1.4}
-.nh-account-detail span{color:#537052;flex-shrink:0}
+.nh-account-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 6%;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:8px}
+.nh-account-panel{display:flex;flex-direction:column;gap:3px;padding:10px 12px;background:rgba(235,244,224,.91);border:1px solid #fff9;border-radius:6px;color:#244331;box-shadow:0 3px 12px #142b191a}
+#nh-stage .nh-account-panel h3{margin:0 0 2px;font-size:13px;line-height:1.3;font-weight:750;color:#345740}
+#nh-stage .nh-account-person{margin:0 0 2px;font:400 18px/1.2 Georgia,serif;color:#1d3d2d;overflow-wrap:anywhere}
+#nh-stage .nh-account-secondary{margin:0;font-size:12px;line-height:1.3;color:#3e6048;overflow-wrap:anywhere}
+.nh-account-detail{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #b8cbb488;font-size:12px;line-height:1.3}
+.nh-account-detail span{color:#345740;flex:0 1 auto}
 .nh-account-detail strong{text-align:right;font-weight:600;color:#244331;min-width:0;overflow-wrap:anywhere}
-.nh-account-child{display:flex;flex-direction:column;gap:7px;padding-top:6px}
-.nh-account-child+.nh-account-child{border-top:1px solid #d3deca;padding-top:13px}
-#nh-stage .nh-account-actions button{min-height:44px;width:100%}
+.nh-account-child{display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.nh-account-child+.nh-account-child{border-top:1px solid #b8cbb4;padding-top:7px}
+.nh-account-section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.nh-account-pending{font-size:10px;font-weight:600;color:#4c6653;white-space:nowrap}
+.nh-account-planned-row{padding:3px 0;border-top:1px solid #b8cbb488;font-size:12px;line-height:1.3;color:#345740}
+#nh-stage .nh-account-panel button{min-height:38px;padding:6px 10px;font-size:13px}
+.nh-account-panel.nh-account-actions{margin-top:0}
+#nh-stage .nh-account-actions button{width:100%}
 #nh-stage .nh-account-actions .nh-primary{background:#486e55;color:white;box-shadow:none}
-.nh-account-nav{width:calc(100% - 28px);max-width:100%;margin-top:3px}
-@media(max-height:600px){.nh-account-scroll{padding-block:8px;gap:8px}.nh-account-panel{padding:12px;gap:7px}}
+.nh-account-nav{width:calc(100% - 28px);max-width:100%;margin-top:3px;background:#f9f7e9ed}
+@media(orientation:landscape) and (max-height:600px){#nh-stage #nh-modal.nh-account-screen[open]{width:100%}.nh-account-head{height:calc(52px + env(safe-area-inset-top))}.nh-account-scroll{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:8px 4%}}

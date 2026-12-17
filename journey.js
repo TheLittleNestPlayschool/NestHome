@@ -176,7 +176,7 @@ class NestHomeJourney {
   }
   const other=index===0?1:0;this.prefetchDay(other)
  }
- place(smooth,drag=0){if(!this.phone||!this.paint)return;const w=this.phone.clientWidth,h=this.phone.clientHeight,range=Math.max(0,Math.max(w,h*4)-w);const count=Math.max(1,(this.stops?.length||1)-1);const x=Math.max(0,Math.min(range,range*this.step/count+Math.max(-range/count,Math.min(range/count,drag))));this.paint.style.transition=smooth&&!this.reduce.matches?"transform 390ms cubic-bezier(.22,.7,.32,1)":"none";this.paint.style.transform="translate3d("+(-x)+"px,0,0)"}
+ place(smooth,drag=0){if(!this.phone||!this.paint)return;const w=this.phone.clientWidth,h=this.phone.clientHeight,range=Math.max(0,Math.max(w,h*4)-w);const count=Math.max(1,(this.stops?.length||1)-1);const x=Math.max(0,Math.min(range,range*this.step/count+Math.max(-range/count,Math.min(range/count,drag))));this.paint.style.transition=smooth&&!this.reduce.matches?"transform 390ms cubic-bezier(.22,.7,.32,1)":"none";this.paint.style.transform="translate3d("+(-x)+"px,0,0)";if(this.dialog?.open&&this.dialog.className.includes("nh-account-screen")){const accountPaint=this.dialog.querySelector(".nh-account-paint");if(accountPaint)accountPaint.style.transform=this.paint.style.transform}}
  setMode(mode){
   this.mode=mode;
   if(this.menuButton)this.menuButton.hidden=mode==="growth";
@@ -242,6 +242,7 @@ class NestHomeJourney {
  openAccountMenu(){
   if(!this.active||this.loadingDay||this.dialog.open)return;
   const d=this.dialog;d.className="nh-album nh-account-screen";d.setAttribute("aria-label","Your account");d.replaceChildren();
+  const background=el("img","nh-account-paint");background.src=this.theme?.src||settings[0].src;background.alt="";background.draggable=false;background.setAttribute("aria-hidden","true");background.style.transform=this.paint?.style.transform||"translate3d(0,0,0)";
   const header=el("header","na-head nh-account-head"),brand=el("div","nh-account-brand"),mark=el("img","nh-brand-mark"),heading=el("div");
   mark.src="assets/nh_logo.webp";mark.alt="";heading.append(el("h2","","Your account"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,heading);header.append(brand);
   const body=el("div","nh-account-scroll"),profile=el("section","nh-account-panel"),user=this.account||{},parent=this.parentProfile||user.parent||{};
@@ -250,9 +251,9 @@ class NestHomeJourney {
   const detail=(container,label,value)=>{if(!text(value))return;const row=el("div","nh-account-detail");row.append(el("span","",label),el("strong","",value));container.append(row)};
   profile.append(el("h3","","Parent profile"));if(name)profile.append(el("p","nh-account-person",name));
   detail(profile,"User ID",text(user.user_id));
-  detail(profile,"Email",text(parent.email)||text(user.email));
-  detail(profile,"Mobile number",text(parent.cellphone)||text(parent.mobile_number)||text(parent.phone)||text(user.cellphone)||text(user.mobile_number)||text(user.phone));
-  if(profile.children.length>1)body.append(profile);
+  detail(profile,"Email",text(parent.email)||text(user.email)||"Not provided");
+  detail(profile,"Mobile number",text(parent.cellphone)||text(parent.mobile_number)||text(parent.phone)||text(user.cellphone)||text(user.mobile_number)||text(user.phone)||"Not provided");
+  detail(profile,"Update contact details","Coming soon");body.append(profile);
   const family=el("section","nh-account-panel");family.append(el("h3","","Your children"));
   const children=this.children.length?this.children:(this.child?[this.child]:[]);
   children.forEach(c=>{
@@ -261,19 +262,31 @@ class NestHomeJourney {
    kid.append(el("p","nh-account-person",preferred||full));
    if(preferred&&full!==preferred)kid.append(el("p","nh-account-secondary",full));
    const start=text(child.start_date);if(start&&/^\d{4}-\d{2}-\d{2}/.test(start)){const date=new Date(start.slice(0,10)+"T12:00:00");if(!isNaN(+date))detail(kid,"Joined the Nest",date.toLocaleDateString("en-PH",{month:"long",day:"numeric",year:"numeric"}))}
-   detail(kid,"Playschool",text(child.franchise_name)||text(child.branch_name));
+   detail(kid,"Playschool",text(child.franchise_name)||text(child.branch_name)||"Not available");
    if(!current)kid.append(button("nh-family-item","Open "+titleForChild(child)+"’s journey",()=>{d.close();this.loadChild(c)}));
    family.append(kid)
   });
   if(!children.length)family.append(el("p","nh-account-secondary","No children are linked to this account yet."));
   body.append(family);
-  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account settings"),button("nh-family-item","Change password",()=>this.onPassword()),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));body.append(actions);
+  const planned=(title,items)=>{
+   const section=el("section","nh-account-panel"),head=el("div","nh-account-section-head");
+   head.append(el("h3","",title),el("span","nh-account-pending","Coming soon"));section.append(head);
+   items.forEach(label=>section.append(el("div","nh-account-planned-row",label)));body.append(section)
+  };
+  planned("Enrollment & payments",["Enrollment details & class schedule","Payment history & receipts","Upcoming payments"]);
+  planned("Privacy & sharing",["Photo & video consent","Photo-sharing preferences","Privacy notice & data requests"]);
+  planned("Notifications",["New journeys, photos & videos","School announcements & reminders"]);
+  const contact=el("section","nh-account-panel");contact.append(el("h3","","Contact & support"));
+  const school=this.child||{};detail(contact,"Your playschool",text(school.franchise_name)||text(school.branch_name)||"Not available");
+  detail(contact,"Branch phone",text(school.branch_phone)||text(school.franchise_phone)||"Not available");detail(contact,"Branch email",text(school.branch_email)||text(school.franchise_email)||"Not available");
+  detail(contact,"Message the playschool","Coming soon");body.append(contact);
+  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account & security"),button("nh-family-item","Change password",()=>this.onPassword()),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));body.append(actions);
   const nav=el("nav","nh-chapter-nav na-context-nav nh-account-nav"),line=el("div","nh-nav-line");
   nav.setAttribute("aria-label","Account navigation");
   const back=button("nh-nav-origin",this.mode==="growth"?"← Back to growth":"← Back to journey",()=>d.close());
   line.append(back,el("span","nh-nav-name","Account"));nav.append(line);
-  if(this.stops?.length){const dots=this.makeChapterDots(this.stops,this.step,i=>{d.close();this.step=i;this.render(true)});nav.append(dots);d.append(header,body,nav);d.showModal();this.centerChapterDot(dots,this.step)}
-  else{d.append(header,body,nav);d.showModal()}
+  if(this.stops?.length){const dots=this.makeChapterDots(this.stops,this.step,i=>{d.close();this.step=i;this.render(true)});nav.append(dots);d.append(background,header,body,nav);d.showModal();this.centerChapterDot(dots,this.step)}
+  else{d.append(background,header,body,nav);d.showModal()}
   this.updateMotion()
  }
  updateHeader(s){
