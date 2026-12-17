@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const key="BOoIj4tOZSkzstSPXBbr6tq2PlfojCrXWgmYedSR3thRhGIKO5yEaoeSXw7Rr5xwSZHUtoEFjUBBisz7v1pFA0o";
+const key="BEqAeDC5bO7o0aBvrfogvc2whrrFqLwSwNouM8BAvEQ2Jb8yruc9KcfpHaY-B0ZiUBqlaX7dim9IBDutYJ-Y_i0";
 async function registration(){if(!("serviceWorker" in navigator)||!("PushManager" in window))return null;return navigator.serviceWorker.getRegistration("./")}
 async function current(){const reg=await registration();return reg?reg.pushManager.getSubscription():null}
 async function enable(request){
