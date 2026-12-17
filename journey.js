@@ -255,7 +255,7 @@ class NestHomeJourney {
   detail(profile,"User ID",text(user.user_id));
   detail(profile,"Email",text(user.email)||text(parent.email)||"Not provided");
   detail(profile,"Mobile number",text(user.cell)||text(user.cellphone)||text(user.mobile_number)||text(user.phone)||text(parent.phone)||text(parent.cellphone)||text(parent.mobile_number)||"Not provided");
-  profile.append(button("nh-account-password","Edit account details",()=>{
+  profile.append(button("nh-account-detail nh-account-edit-link","Edit account details",()=>{
    const form=el("form","nh-account-edit"),email=el("input"),mobile=el("input"),message=el("p","nh-account-secondary"),save=el("button","nh-account-password","Save changes");
    const field=(label,input)=>{const wrap=el("label","nh-account-edit-field");wrap.append(el("span","",label),input);return wrap};
    email.type="email";email.required=true;email.autocomplete="email";email.value=text(user.email)||text(parent.email);
