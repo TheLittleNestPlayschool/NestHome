@@ -274,7 +274,10 @@ class NestHomeJourney {
    items.forEach(label=>section.append(el("div","nh-account-planned-row",label)));body.append(section)
   };
   planned("Enrollment & payments",["Enrollment details & class schedule","Payment history & receipts","Upcoming payments"]);
-  planned("Privacy & sharing",["Photo & video consent","Photo-sharing preferences","Privacy notice & data requests"]);
+  const privacy=el("section","nh-account-panel"),privacyHead=el("div","nh-account-section-head");
+  privacyHead.append(el("h3","","Privacy & sharing"));privacy.append(privacyHead);
+  const policyLink=el("a","nh-account-planned-row","Privacy Policy");policyLink.href="privacy.html";policyLink.target="_blank";policyLink.rel="noopener noreferrer";policyLink.style.display="block";policyLink.style.color="inherit";privacy.append(policyLink);
+  ["Photo & video consent","Photo-sharing preferences","Privacy requests"].forEach(label=>privacy.append(el("div","nh-account-planned-row",label+" · Coming soon")));body.append(privacy);
   planned("Notifications",["New journeys, photos & videos","School announcements & reminders"]);
   const contact=el("section","nh-account-panel");contact.append(el("h3","","My Playschool"));
   const school=this.child||{},branch=school.franchise||{};
