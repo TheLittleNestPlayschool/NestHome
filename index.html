@@ -115,9 +115,10 @@
 
   <section id="nh-stage" hidden aria-label="Your child’s journey"></section>
   <script src="growth.js?v=4"></script>
-  <script src="album.js?v=5"></script>
+  <script src="album.js?v=6"></script>
   <script src="history.js?v=1"></script>
-  <script src="journey.js?v=19"></script>
+  <script src="session_tracker.js?v=1"></script>
+  <script src="journey.js?v=20"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
@@ -172,6 +173,7 @@
       } finally { clearTimeout(timer); }
     }
     function signOut() {
+      window.NestHomeUsage?.end("logout");
       journey.close();
       saveToken(null);
       account = null;

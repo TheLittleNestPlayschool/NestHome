@@ -117,6 +117,7 @@ class NestHomeJourney {
    await this.loadChild(this.children[0])}catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadFamily())}
  }
  async loadChild(child){
+   window.NestHomeUsage?.start(child.id);
    const rev=++this.rev;this.child=child;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.setMode("daily");this.days=[];this.day=null;this.dayIndex=0;this.stops=[];this.loadingDay=false;this.media.clear();this.sessionDate.hidden=true;this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
    try{const r=await this.get("/child_journey",{student_id:child.id});if(rev!==this.rev||!this.active)return;this.child={...child,...r.child,franchise:child.franchise||r.child?.franchise};this.days=arr(r.journey).sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).slice(0,2);
    if(!this.days.length){this.openEmptyJourney();return}this.requestGrowth().catch(()=>{});await this.openDay(0)}
@@ -241,6 +242,7 @@ class NestHomeJourney {
  }
  openAccountMenu(){
   if(!this.active||this.loadingDay||this.dialog.open)return;
+  window.NestHomeUsage?.event("account_open");
   const d=this.dialog;d.className="nh-album nh-account-screen";d.setAttribute("aria-label","Your account");d.replaceChildren();
   const background=el("img","nh-account-paint");background.src=this.theme?.src||settings[0].src;background.alt="";background.draggable=false;background.setAttribute("aria-hidden","true");background.style.transform=this.paint?.style.transform||"translate3d(0,0,0)";
   const header=el("header","na-head nh-account-head"),brand=el("div","nh-account-brand"),mark=el("img","nh-brand-mark"),heading=el("div");
@@ -325,6 +327,7 @@ class NestHomeJourney {
  }
  renderChapterNav(){
   const s=this.stops[this.step];if(!s)return;
+  window.NestHomeUsage?.view(s.type,this.day?.attendance_id,this.step,this.mode);
   this.nav.hidden=false;this.nav.replaceChildren();
   const line=el("div","nh-nav-line"),label=el("span","nh-nav-name",this.chapterTitle(s));
   label.setAttribute("aria-live","polite");label.title=label.textContent;
