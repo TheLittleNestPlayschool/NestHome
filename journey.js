@@ -320,7 +320,15 @@ class NestHomeJourney {
   privacyHead.append(el("h3","","Privacy & sharing"));privacy.append(privacyHead);
   const policyLink=el("a","nh-account-planned-row","Privacy Policy");policyLink.href="privacy.html";policyLink.target="_blank";policyLink.rel="noopener noreferrer";policyLink.style.display="block";policyLink.style.color="inherit";privacy.append(policyLink);
   body.append(privacy);
-  planned("Notifications",["New journeys, photos & videos","School announcements & reminders"]);
+  const pushPanel=el("section","nh-account-panel"),pushStatus=el("p","nh-account-secondary","Receive updates on this device."),pushButton=button("nh-account-detail nh-account-edit-link","Enable notifications",async()=>{
+   pushButton.disabled=true;
+   try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("On iPhone, add NestHome to your Home Screen and open it there first.");
+    if(pushButton.dataset.enabled==="true"){await window.NestHomePush.disable(this.request);pushButton.dataset.enabled="false";pushButton.textContent="Enable notifications";pushStatus.textContent="Notifications disabled on this device."}
+    else{await window.NestHomePush.enable(this.request);pushButton.dataset.enabled="true";pushButton.textContent="Disable notifications";pushStatus.textContent="Notifications enabled on this device."}
+   }catch(error){pushStatus.textContent=error.message||"Unable to update notifications."}finally{pushButton.disabled=false}
+  });pushPanel.append(el("h3","","Notifications"),pushStatus,pushButton);body.append(pushPanel);
+  window.NestHomePush?.current().then(sub=>{if(sub&&pushButton.isConnected&&!pushButton.disabled){pushButton.dataset.enabled="true";pushButton.textContent="Disable notifications";pushStatus.textContent="Notifications enabled on this device."}}).catch(()=>{});
   const contact=el("section","nh-account-panel");contact.append(el("h3","","My Playschool"));
   const school=this.child||{},branch=school.franchise||{};
   const linkDetail=(label,value,href)=>{if(!text(value)||!href)return;const row=el("div","nh-account-detail"),strong=el("strong",""),a=el("a","",value);a.href=href;a.style.color="inherit";a.style.overflowWrap="anywhere";if(href.startsWith("https:")){a.target="_blank";a.rel="noopener noreferrer"}strong.append(a);row.append(el("span","",label),strong);contact.append(row)};

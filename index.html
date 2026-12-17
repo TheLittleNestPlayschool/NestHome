@@ -120,7 +120,8 @@
   <script src="album.js?v=6"></script>
   <script src="history.js?v=1"></script>
   <script src="session_tracker.js?v=1"></script>
-  <script src="journey.js?v=26"></script>
+  <script src="push.js?v=1"></script>
+  <script src="journey.js?v=27"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
@@ -174,7 +175,8 @@
         return result;
       } finally { clearTimeout(timer); }
     }
-    function signOut() {
+    async function signOut() {
+      try { await window.NestHomePush?.disable(request); } catch (_) { /* Local unsubscribe is attempted even if the API fails. */ }
       window.NestHomeUsage?.end("logout");
       journey.close();
       saveToken(null);
