@@ -6,5 +6,5 @@ self.addEventListener("push",event=>{
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
- event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});const existing=windows.find(client=>client.url.startsWith(self.registration.scope));if(existing){await existing.focus();return}await self.clients.openWindow(self.registration.scope)})());
+ event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});const target=new URL("./",self.registration.scope).href;const existing=windows.find(client=>{const u=new URL(client.url),t=new URL(target);return u.origin===t.origin&&(u.pathname===t.pathname||u.pathname===t.pathname+"index.html")});if(existing){await existing.focus();return}await self.clients.openWindow(target)})());
 });
