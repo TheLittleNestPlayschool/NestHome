@@ -118,7 +118,7 @@ class NestHomeJourney {
  }
  async loadChild(child){
    const rev=++this.rev;this.child=child;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.setMode("daily");this.days=[];this.day=null;this.dayIndex=0;this.stops=[];this.loadingDay=false;this.media.clear();this.sessionDate.hidden=true;this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
-   try{const r=await this.get("/child_journey",{student_id:child.id});if(rev!==this.rev||!this.active)return;this.child={...child,...r.child};this.days=arr(r.journey).sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).slice(0,2);
+   try{const r=await this.get("/child_journey",{student_id:child.id});if(rev!==this.rev||!this.active)return;this.child={...child,...r.child,franchise:child.franchise||r.child?.franchise};this.days=arr(r.journey).sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).slice(0,2);
    if(!this.days.length){this.openEmptyJourney();return}this.requestGrowth().catch(()=>{});await this.openDay(0)}
    catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadChild(child))}
  }
@@ -262,7 +262,7 @@ class NestHomeJourney {
    kid.append(el("p","nh-account-person",preferred||full));
    if(preferred&&full!==preferred)kid.append(el("p","nh-account-secondary",full));
    const start=text(child.start_date);if(start&&/^\d{4}-\d{2}-\d{2}/.test(start)){const date=new Date(start.slice(0,10)+"T12:00:00");if(!isNaN(+date))detail(kid,"Joined the Nest",date.toLocaleDateString("en-PH",{month:"long",day:"numeric",year:"numeric"}))}
-   detail(kid,"Playschool",text(child.franchise_name)||text(child.branch_name)||"Not available");
+   detail(kid,"Playschool",text(child.franchise?.branch_name)||text(child.franchise_name)||text(child.branch_name)||"Not available");
    if(!current)kid.append(button("nh-family-item","Open "+titleForChild(child)+"’s journey",()=>{d.close();this.loadChild(c)}));
    family.append(kid)
   });
@@ -276,10 +276,15 @@ class NestHomeJourney {
   planned("Enrollment & payments",["Enrollment details & class schedule","Payment history & receipts","Upcoming payments"]);
   planned("Privacy & sharing",["Photo & video consent","Photo-sharing preferences","Privacy notice & data requests"]);
   planned("Notifications",["New journeys, photos & videos","School announcements & reminders"]);
-  const contact=el("section","nh-account-panel");contact.append(el("h3","","Contact & support"));
-  const school=this.child||{};detail(contact,"Your playschool",text(school.franchise_name)||text(school.branch_name)||"Not available");
-  detail(contact,"Branch phone",text(school.branch_phone)||text(school.franchise_phone)||"Not available");detail(contact,"Branch email",text(school.branch_email)||text(school.franchise_email)||"Not available");
-  detail(contact,"Message the playschool","Coming soon");body.append(contact);
+  const contact=el("section","nh-account-panel");contact.append(el("h3","","My Playschool"));
+  const school=this.child||{},branch=school.franchise||{};
+  const linkDetail=(label,value,href)=>{if(!text(value)||!href)return;const row=el("div","nh-account-detail"),strong=el("strong",""),a=el("a","",value);a.href=href;a.style.color="inherit";a.style.overflowWrap="anywhere";if(href.startsWith("https:")){a.target="_blank";a.rel="noopener noreferrer"}strong.append(a);row.append(el("span","",label),strong);contact.append(row)};
+  const webLink=value=>{try{const u=new URL(text(value));return u.protocol==="https:"?u.href:""}catch(_){return ""}};
+  detail(contact,"Your playschool",text(branch.branch_name)||text(school.franchise_name)||text(school.branch_name)||"Not available");
+  detail(contact,"Address",text(branch.address));detail(contact,"Landmark",text(branch.landmarks));
+  const email=text(branch.franchise_email);if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))linkDetail("Email",email,"mailto:"+email);
+  linkDetail("Facebook","Visit Facebook page",webLink(branch.social_fb));
+  linkDetail("Directions","Get directions",webLink(branch.google_maps_link));body.append(contact);
   const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account & security"),button("nh-account-password","Change password",()=>this.onPassword()));body.append(actions);
   const nav=el("nav","nh-chapter-nav na-context-nav nh-account-nav"),line=el("div","nh-nav-line");
   nav.setAttribute("aria-label","Account navigation");
