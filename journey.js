@@ -260,9 +260,8 @@ class NestHomeJourney {
   const children=this.children.length?this.children:(this.child?[this.child]:[]);
   children.forEach(c=>{
    const current=String(c.id)===String(this.child?.id),child=current?{...c,...this.child}:c,kid=el("div","nh-account-child");
-   const full=text(child.name)||titleForChild(child),preferred=text(child.preferred_name);
-   kid.append(el("p","nh-account-person",preferred||full));
-   if(preferred&&full!==preferred)kid.append(el("p","nh-account-secondary",full));
+   const full=text(child.name)||titleForChild(child);
+   detail(kid,"Full name",full);
    const start=text(child.start_date);if(start&&/^\d{4}-\d{2}-\d{2}/.test(start)){const date=new Date(start.slice(0,10)+"T12:00:00");if(!isNaN(+date))detail(kid,"Joined the Nest",date.toLocaleDateString("en-PH",{month:"long",day:"numeric",year:"numeric"}))}
    detail(kid,"Playschool",text(child.franchise?.branch_name)||text(child.franchise_name)||text(child.branch_name)||"Not available");
    if(!current)kid.append(button("nh-family-item","Open "+titleForChild(child)+"’s journey",()=>{d.close();this.loadChild(c)}));
@@ -279,7 +278,7 @@ class NestHomeJourney {
   const privacy=el("section","nh-account-panel"),privacyHead=el("div","nh-account-section-head");
   privacyHead.append(el("h3","","Privacy & sharing"));privacy.append(privacyHead);
   const policyLink=el("a","nh-account-planned-row","Privacy Policy");policyLink.href="privacy.html";policyLink.target="_blank";policyLink.rel="noopener noreferrer";policyLink.style.display="block";policyLink.style.color="inherit";privacy.append(policyLink);
-  ["Photo & video consent","Photo-sharing preferences","Privacy requests"].forEach(label=>privacy.append(el("div","nh-account-planned-row",label+" · Coming soon")));body.append(privacy);
+  body.append(privacy);
   planned("Notifications",["New journeys, photos & videos","School announcements & reminders"]);
   const contact=el("section","nh-account-panel");contact.append(el("h3","","My Playschool"));
   const school=this.child||{},branch=school.franchise||{};
