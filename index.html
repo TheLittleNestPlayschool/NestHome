@@ -17,9 +17,7 @@
     button:disabled{cursor:wait;opacity:.7}
     .layout{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1250px;margin:auto;padding:clamp(24px,5vw,76px);align-items:center;gap:clamp(30px,8vw,114px)}
     .brand{display:flex;align-items:center;gap:14px;margin-bottom:56px}
-    .nest-mark{width:46px;height:46px;background:var(--primary);border-radius:15px;position:relative;flex:none;overflow:hidden}
-    .nest-mark::before{content:"";width:27px;height:13px;position:absolute;left:9px;bottom:11px;border:2px solid #e8ecd8;border-top:0;border-radius:0 0 50% 50%;transform:rotate(-7deg)}
-    .nest-mark::after{content:"";width:7px;height:9px;position:absolute;top:13px;left:20px;background:#e8ecd8;border-radius:65% 65% 55% 55%;transform:rotate(15deg)}
+    .nest-mark{width:50px;height:50px;border-radius:50%;object-fit:contain;flex:none;display:block}
     .wordmark{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,4vw,39px);letter-spacing:-1.8px;line-height:1}
     .brand-caption{color:var(--muted);font-size:11px;letter-spacing:.08em;margin-top:6px}
     .welcome{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;font-size:clamp(42px,6vw,75px);letter-spacing:-2.5px;margin:0 0 24px;max-width:510px}
@@ -88,8 +86,6 @@
       .brand-caption,.fine{display:none}
       .wordmark{font-size:26px}
       .nest-mark{width:36px;height:36px;transform:scale(.85)}
-      .nest-mark::before{left:3px;bottom:6px}
-      .nest-mark::after{left:15px;top:8px}
     }
     @media(max-height:510px){
       .identity{display:none}
@@ -117,13 +113,13 @@
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
-  <link rel="stylesheet" href="journey.css?v=8">
+  <link rel="stylesheet" href="journey.css?v=9">
 </head>
 <body>
   <main class="layout">
     <section class="identity" aria-label="NestHome">
       <div class="brand">
-        <span class="nest-mark" aria-hidden="true"></span>
+        <img class="nest-mark" src="assets/nh_logo.webp" alt="" aria-hidden="true">
         <div><div class="wordmark">NestHome</div><div class="brand-caption">THE LITTLE NEST PLAYSCHOOL</div></div>
       </div>
       <h1 class="welcome">A little closer to <em>their world.</em></h1>
@@ -183,7 +179,7 @@
 
   <section id="nh-stage" hidden aria-label="Your child’s journey"></section>
   <script src="growth.js?v=3"></script>
-  <script src="journey.js?v=9"></script>
+  <script src="journey.js?v=10"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";

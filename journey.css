@@ -9,9 +9,7 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 /* A single calm header keeps the date visible without competing with the painting. */
 .nh-header{position:absolute;inset:0 0 auto;height:var(--nh-head);padding:env(safe-area-inset-top) 5% 0;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:4;background:#f8f8ed;color:#214333;border-bottom:1px solid #d1dbca;box-shadow:0 2px 14px #243d2714}
 .nh-logo{display:flex;align-items:center;gap:9px;min-width:0}
-#nh-stage .nh-brand-mark{width:35px;height:35px;border-radius:11px;background:#486e55;transform:none;flex:none}
-#nh-stage .nh-brand-mark::before{width:22px;height:10px;left:6px;bottom:8px;border-width:1.5px}
-#nh-stage .nh-brand-mark::after{width:6px;height:7px;left:15px;top:9px}
+#nh-stage .nh-brand-mark{width:44px;height:44px;border-radius:50%;object-fit:contain;display:block;flex:none}
 .nh-brand-words{display:flex;flex-direction:column;min-width:0;gap:3px}
 .nh-brand-name{font:400 24px/1 Georgia,serif;letter-spacing:-.8px;white-space:nowrap}
 .nh-brand-caption{font:550 8px/1.15 system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;color:#54705b}
@@ -101,9 +99,7 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 @container(width < 355px){
  .nh-header{padding-inline:3.5%;gap:5px}
  .nh-logo{gap:6px}
- #nh-stage .nh-brand-mark{width:29px;height:29px;border-radius:9px}
- #nh-stage .nh-brand-mark::before{width:18px;height:8px;left:5px;bottom:7px}
- #nh-stage .nh-brand-mark::after{width:5px;height:6px;left:12px;top:7px}
+ #nh-stage .nh-brand-mark{width:34px;height:34px}
  .nh-brand-name{font-size:21px}
  .nh-brand-caption{font-size:7px;letter-spacing:.2px}
  .nh-session-date{font-size:11px}
@@ -148,3 +144,22 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .nh-back-arrow svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
 #nh-stage .ng-return{width:100%;flex-shrink:0;margin-top:auto}
 @container(width < 355px){#nh-stage .nh-header-back{font-size:12px;gap:5px;padding-inline:8px}.nh-back-arrow svg{width:15px;height:15px}}
+
+.nh-family-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nh-family-footer:has(> :only-child){grid-template-columns:1fr}
+#nh-stage .nh-family-back{background:#e0ebd7;color:#294c35;border:1px solid #c4d5b9;box-shadow:none;min-height:44px;font-size:13px;font-weight:700;text-align:center}
+#nh-stage .nh-family-back:hover{background:#d4e3c9}
+@container(width < 355px){#nh-stage .nh-family-back{font-size:12px;padding-inline:6px}}
+@container(height < 650px){#nh-stage .nh-family-back{min-height:39px}}
+
+@container(width >= 355px) and (width < 415px){
+ .nh-header{padding-inline:3.5%;gap:7px}
+ .nh-logo{gap:7px}
+ #nh-stage .nh-brand-mark{width:38px;height:38px}
+ .nh-brand-name{font-size:22px}
+ .nh-brand-caption{font-size:7.5px}
+ .nh-session-date{font-size:11px}
+ .nh-header-label{font-size:10px}
+ #nh-stage .nh-header-menu{gap:6px}
+ .nh-calendar-mark{width:30px;height:30px}
+}

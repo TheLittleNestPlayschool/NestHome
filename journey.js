@@ -52,22 +52,22 @@ function buildStops(day,media,child) {
  return stops;
 }
 class NestHomeJourney {
- constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.mode="daily";this.daily=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
+ constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(){this.close();this.active=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
- close(){this.active=false;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.mode="daily";this.daily=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
+ close(){this.active=false;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
  make(){
   this.root.replaceChildren();
   this.phone=el("div");this.phone.id="nh-phone";
   this.paint=el("img");this.paint.id="nh-paint";this.paint.alt="";this.paint.draggable=false;this.paint.src=settings[0].src;
   this.air=el("canvas");this.air.id="nh-air";this.air.setAttribute("aria-hidden","true");
   this.card=el("article");this.card.id="nh-card";this.card.hidden=true;this.card.setAttribute("aria-live","polite");this.card.tabIndex=0;this.card.setAttribute("aria-label","Session story. Swipe left or right, or use the arrow keys to navigate.");
-  const header=el("header","nh-header"),brand=el("div","nh-logo"),mark=el("span","nest-mark nh-brand-mark"),brandWords=el("div","nh-brand-words");
-  mark.setAttribute("aria-hidden","true");brandWords.append(el("span","nh-brand-name","NestHome"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,brandWords);header.append(brand);
+  const header=el("header","nh-header"),brand=el("div","nh-logo"),mark=el("img","nh-brand-mark"),brandWords=el("div","nh-brand-words");
+  mark.src="assets/nh_logo.webp";mark.alt="";mark.draggable=false;mark.setAttribute("aria-hidden","true");brandWords.append(el("span","nh-brand-name","NestHome"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,brandWords);header.append(brand);
   const menu=button("nh-header-menu","",()=>this.menu());menu.id="nh-menu";menu.setAttribute("aria-label","Open family and recent days");
   const meta=el("span","nh-header-meta");this.sessionDate=el("time","nh-session-date");this.sessionDate.hidden=true;this.sessionDate.setAttribute("aria-live","polite");
-  meta.append(this.sessionDate,el("span","nh-header-label","Family & days"));
-  const calendar=el("span","nh-calendar-mark");calendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.menu+'</svg>';menu.append(meta,calendar);this.menuButton=menu;header.append(menu);
+  this.headerLabel=el("span","nh-header-label","Family & days");meta.append(this.sessionDate,this.headerLabel);
+  const calendar=el("span","nh-calendar-mark");calendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.menu+'</svg>';menu.append(meta,calendar);this.menuCalendar=calendar;this.menuButton=menu;header.append(menu);
   this.growthBack=button("nh-header-back","",()=>this.returnToDays());this.growthBack.hidden=true;this.growthBack.setAttribute("aria-label","Back to the daily journey");
   const backArrow=el("span","nh-back-arrow","");backArrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>';
   this.growthBack.append(backArrow,el("span","","Back to journey"));header.append(this.growthBack);
@@ -107,7 +107,7 @@ class NestHomeJourney {
    await this.loadChild(this.children[0])}catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadFamily())}
  }
  async loadChild(child){
-   const rev=++this.rev;this.child=child;this.mode="daily";this.daily=null;this.growthModel=null;this.growthCache=null;this.setMode("daily");this.days=[];this.day=null;this.dayIndex=0;this.stops=[];this.loadingDay=false;this.media.clear();this.sessionDate.hidden=true;this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
+   const rev=++this.rev;this.child=child;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.setMode("daily");this.days=[];this.day=null;this.dayIndex=0;this.stops=[];this.loadingDay=false;this.media.clear();this.sessionDate.hidden=true;this.status("Opening "+titleForChild(child)+"’s journey","Finding their latest days at the Nest…");
    try{const r=await this.get("/child_journey",{student_id:child.id});if(rev!==this.rev||!this.active)return;this.child={...child,...r.child};this.days=arr(r.journey).sort((a,b)=>String(b.attendance_date).localeCompare(String(a.attendance_date))).slice(0,2);
    if(!this.days.length){this.openEmptyJourney();return}this.requestGrowth().catch(()=>{});await this.openDay(0)}
    catch(e){if(rev===this.rev&&this.active)this.fail(e,()=>this.loadChild(child))}
@@ -131,8 +131,9 @@ class NestHomeJourney {
   const day=this.days[index];if(!day||!this.active)return;
   this.preloadPainting(themeForDay(day));this.firstGallery(day).catch(()=>{})
  }
- async openDay(index,atEnd=false){
+ async openDay(index,atEnd=false,fromFamilyMenu=false){
   if(!this.days[index]||this.loadingDay||this.mode!=="daily")return;
+  if(!fromFamilyMenu)this.familyReturn=null;
   const rev=++this.rev,day=this.days[index],theme=themeForDay(day),wasShowing=!!(this.stops?.length&&!this.card.hidden),changed=wasShowing&&this.dayIndex!==index;
   this.loadingDay=true;
   if(wasShowing){this.sessionDate.setAttribute("aria-busy","true");this.place(false)}
@@ -186,10 +187,10 @@ class NestHomeJourney {
  }
  growthStop(){return {type:"growthPreview",label:"My growing story",title:"Look how "+titleForChild(this.child)+" has grown"}}
  familyStop(){return {type:"family",label:"NestHome",title:"Your family’s NestHome"}}
- openEmptyJourney(){
+ openEmptyJourney(atEnd=false){
   this.theme=settings[0];this.paint.src=this.theme.src;this.day=null;this.dayIndex=0;this.mediaData={total_media:0,media:[]};
   this.stops=this.child?[{type:"intro",label:"My story",title:titleForChild(this.child)+"’s journey is beginning",copy:"Memories will appear here after attended sessions."},this.growthStop(),this.familyStop()]:[this.familyStop()];
-  this.step=0;this.loadingDay=false;this.render(false)
+  this.step=atEnd?this.stops.length-1:0;this.loadingDay=false;this.render(false)
  }
  renderGrowthPreview(s){
   this.card.append(el("small","nh-kicker",s.label),el("h2","",s.title));
@@ -216,10 +217,18 @@ class NestHomeJourney {
   if(this.child)body.append(button("nh-family-item","Look how "+titleForChild(this.child)+" has grown",()=>this.openGrowth()));
   if(this.children.length>1){const kids=el("section","nh-family-section");kids.append(el("h3","","Choose a child"));this.children.forEach(c=>{const b=button("nh-family-item",titleForChild(c),()=>this.loadChild(c));if(c.id===this.child?.id)b.setAttribute("aria-current","true");kids.append(b)});body.append(kids)}
   if(!this.children.length)body.append(el("p","nh-copy","No children are linked to this account yet. Please contact your playschool."));
-  const actions=el("section","nh-family-section nh-account-actions");actions.append(el("h3","","Account"),button("nh-family-item","Change password",()=>{this.close();this.onPassword()}),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));body.append(actions)
+  const actions=el("section","nh-family-section nh-account-actions"),row=el("div","nh-family-footer");
+  actions.append(el("h3","","Account"),button("nh-family-item","Change password",()=>{this.close();this.onPassword()}));
+  if(this.familyReturn||this.step>0||this.days.length)row.append(button("nh-pill nh-family-back","← Back to journey",()=>this.returnFromFamily()));
+  row.append(button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));actions.append(row);body.append(actions)
  }
  updateHeader(s){
-  if(s.type==="family"){this.sessionDate.textContent="Your family";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false}
+  const family=s.type==="family",canReturn=!!(this.familyReturn||this.step>0||this.days.length);
+  if(this.menuButton)this.menuButton.disabled=family&&!canReturn;
+  if(this.headerLabel)this.headerLabel.textContent=family?"Back to journey":"Family & days";
+  if(this.menuButton)this.menuButton.setAttribute("aria-label",family?"Back to journey":"Open family and recent days");
+  if(this.menuCalendar)this.menuCalendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(family?'<path d="M20 12H4M10 6l-6 6 6 6"/>':icons.menu)+'</svg>';
+  if(family){this.sessionDate.textContent="Your family";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false}
   else if(this.mode==="growth"){this.sessionDate.textContent="My growth";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false}
   else if(this.day){this.sessionDate.textContent=shortDate(this.day.attendance_date);this.sessionDate.dateTime=String(this.day.attendance_date).slice(0,10);this.sessionDate.hidden=false}
   else{this.sessionDate.textContent="My journey";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false}
@@ -244,7 +253,7 @@ class NestHomeJourney {
  }
  async openGrowth(retry=false){
   if(!this.child||this.loadingDay||(this.mode==="growth"&&!retry))return;
-  if(!retry)this.daily={day:this.day,dayIndex:this.dayIndex,step:this.step,stops:this.stops,theme:this.theme,mediaData:this.mediaData,mediaFailed:this.mediaFailed};
+  if(!retry)this.daily=this.dailySnapshot();
   const rev=++this.rev,id=this.child.id,theme=growthTheme;this.setMode("growth");this.loadingDay=true;this.stops=[];this.growthModel=null;
   this.sessionDate.textContent="My growth";this.sessionDate.removeAttribute("datetime");this.sessionDate.hidden=false;this.status("Look how I’ve grown","Finding "+titleForChild(this.child)+"’s milestones…");
   const art=this.preloadPainting(theme);
@@ -276,6 +285,7 @@ class NestHomeJourney {
  if(next<0){if(this.dayIndex>0)this.openDay(this.dayIndex-1,true);return}this.step=next;this.render(true)}
  render(smooth=true){
   const s=this.stops[this.step];if(!s)return;
+  if(this.mode==="daily"&&s.type!=="family")this.familyReturn=null;
   this.message.hidden=true;this.card.hidden=false;this.card.className="nh-"+s.type;this.card.replaceChildren();this.updateHeader(s);this.place(smooth);this.renderChapterNav();
   if(s.type==="development"){window.NestHomeGrowth.render(this.card,s,this.growthModel,()=>this.returnToDays());}else if(s.type==="growthPreview"){this.renderGrowthPreview(s)}else if(s.type==="family"){this.renderFamily(s)}else if(s.type==="gallery"){this.renderAlbum();}else{
     this.card.append(el("small","nh-kicker",s.label));
@@ -307,14 +317,24 @@ class NestHomeJourney {
  picture(item,cls="nh-print"){const b=button(cls,"",()=>this.viewMedia(item));b.setAttribute("aria-label",item.media_kind==="video"?"Play video":"Open photograph");const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.onerror=()=>{image.remove();b.textContent="Open memory"};b.append(image)}else b.textContent="Open memory";if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b}
  renderAlbum(){this.card.append(el("small","nh-kicker","Through our eyes"),el("h2","","Photos and videos"));const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill nh-gallery-action","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
  modal(title,full=false){if(this.dialog.open)this.dialog.close();this.dialog.className=full?"nh-full":"";this.dialog.replaceChildren();if(title)this.dialog.append(el("h2","",title));const close=button("nh-close","×",()=>this.dialog.close());close.setAttribute("aria-label","Close");this.dialog.append(close);this.dialog.showModal();this.updateMotion();return this.dialog}
+ dailySnapshot(){return {day:this.day,dayIndex:this.dayIndex,step:this.step,stops:this.stops,theme:this.theme,mediaData:this.mediaData,mediaFailed:this.mediaFailed}}
+ returnFromFamily(){
+   if(this.mode!=="daily"||this.stops[this.step]?.type!=="family"||this.loadingDay)return;
+   const saved=this.familyReturn;this.familyReturn=null;
+   if(saved?.stops?.length&&saved.theme){Object.assign(this,saved);this.paint.src=this.theme.src;this.render(false);return}
+   // If the parent reached Family by swiping, go back to the preceding story.
+   if(this.step>0){this.step--;this.render(true);return}
+   if(this.days.length)return this.openDay(0);
+ }
  menu(){
-   if(!this.active)return;
-   if(this.mode==="growth"){++this.rev;this.loadingDay=false;this.setMode("daily");this.daily=null;this.growthModel=null;this.stops=[]}
-   if(this.loadingDay)return;
-   if(!this.days.length){this.openEmptyJourney();this.step=this.stops.length-1;this.render(false);return}
+   if(!this.active||this.loadingDay)return;
+   if(this.mode==="growth")return this.returnToDays();
+   if(this.stops[this.step]?.type==="family")return this.returnFromFamily();
+   this.familyReturn=this.stops?.length&&!this.card.hidden?this.dailySnapshot():null;
+   if(!this.days.length){this.openEmptyJourney(true);return}
    const index=this.days.length-1;
    if(this.dayIndex===index&&this.stops.some(s=>s.type==="family")){this.step=this.stops.findIndex(s=>s.type==="family");this.render(true)}
-   else return this.openDay(index,true)
+   else return this.openDay(index,true,true)
  }
  async openGallery(){
    const d=this.modal("Photos and videos");const grid=el("div","nh-media-grid"),status=el("p","nh-muted");d.append(grid,status);const rev=this.rev,student=this.child.id,attendance=this.day.attendance_id;
