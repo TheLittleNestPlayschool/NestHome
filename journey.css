@@ -1,9 +1,9 @@
 body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage{position:fixed;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:#e0e7d4;color:#17382b;font-family:system-ui,sans-serif}
-#nh-phone{--nh-head:calc(68px + env(safe-area-inset-top));height:100%;width:min(100%,560px);container-type:size;position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;box-shadow:0 0 60px #34473540;background:#ece5ce}
-#nh-paint,.nh-outgoing{position:absolute;height:100%;min-width:100%;width:auto;max-width:none;left:0;top:0;object-fit:cover;pointer-events:none;will-change:transform}
+#nh-entry-phone,#nh-phone{--nh-head:calc(68px + env(safe-area-inset-top));height:100%;width:min(100%,560px);container-type:size;position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y;box-shadow:0 0 60px #34473540;background:#ece5ce}
+#nh-entry-paint,#nh-paint,.nh-outgoing{position:absolute;height:100%;min-width:100%;width:auto;max-width:none;left:0;top:0;object-fit:cover;pointer-events:none;will-change:transform}
 #nh-air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#nh-phone::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,#172a1c55);pointer-events:none;z-index:1}
+#nh-entry-phone::after,#nh-phone::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,#172a1c55);pointer-events:none;z-index:1}
 #nh-stage button{font:inherit;border:0;cursor:pointer;color:inherit;min-height:40px}
 #nh-stage button:focus-visible{outline:3px solid #f1b56d;outline-offset:2px}
 /* A single calm header keeps the date visible without competing with the painting. */
@@ -52,7 +52,7 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .nh-message h2{font:26px Georgia,serif;margin:4px 0 12px}
 @container(height < 650px){#nh-card{padding:13px;gap:6px;height:calc(100% - var(--nh-head) - 38px - env(safe-area-inset-bottom))}#nh-card h1,#nh-card h2{font-size:23px}.nh-copy{font-size:14px;line-height:1.4}.nh-cover{height:19cqh;min-height:0!important}}
 @media (orientation:landscape) and (max-height:600px){
- #nh-phone{width:100%;--nh-head:calc(52px + env(safe-area-inset-top))}
+ #nh-entry-phone,#nh-phone{width:100%;--nh-head:calc(52px + env(safe-area-inset-top))}
  #nh-card{top:calc(var(--nh-head) + 8px);left:4%;width:65%;height:calc(100% - var(--nh-head) - 24px - env(safe-area-inset-bottom));padding:10px 14px;gap:5px}
  #nh-card h1,#nh-card h2{font-size:22px}.nh-copy{font-size:14px;line-height:1.35}.nh-cover{display:none}
  .nh-brand-name{font-size:21px}.nh-session-date{font-size:11px}

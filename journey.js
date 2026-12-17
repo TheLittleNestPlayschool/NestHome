@@ -17,7 +17,7 @@ const text=v=>typeof v==="string"?v.trim():"";
 const arr=v=>Array.isArray(v)?v:[];
 const dateString=(value)=>{if(!value)return "";const d=new Date(String(value).slice(0,10)+"T12:00:00");return isNaN(+d)?String(value):d.toLocaleDateString("en-PH",{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
 const shortDate=(value)=>{if(!value)return "";const d=new Date(String(value).slice(0,10)+"T12:00:00");return isNaN(+d)?String(value):d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})};
-const themeForDay=(day)=>{const group=Number(day.session_attendance_id)||Number(day.attendance_id)||0;return settings[((group%settings.length)+settings.length)%settings.length]};
+const themeForDay=(day)=>{const group=Number(day.session_attendance_id)||Number(day.attendance_id)||0;return settings[1+((group%(settings.length-1))+(settings.length-1))%(settings.length-1)]};
 const safeHTTPS=value=>{try{const u=new URL(value);return u.protocol==="https:"?u.href:""}catch{return ""}};
 const el=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content)e.textContent=content;return e};
 const button=(cls,label,action)=>{const b=el("button",cls,label);b.type="button";b.onclick=action;return b};
@@ -137,14 +137,15 @@ class NestHomeJourney {
   promise.catch(()=>{if(this.media.get(key)===entry)this.media.delete(key)});
   return promise
  }
+ paintingForDay(index){return index===0&&!this.archiveReturn?settings[0]:themeForDay(this.days[index])}
  prefetchDay(index){
   const day=this.days[index];if(!day||!this.active)return;
-  this.preloadPainting(themeForDay(day));this.firstGallery(day).catch(()=>{})
+  this.preloadPainting(this.paintingForDay(index));this.firstGallery(day).catch(()=>{})
  }
  async openDay(index,atEnd=false,fromFamilyMenu=false){
   if(!this.days[index]||this.loadingDay||this.mode!=="daily")return;
   if(!fromFamilyMenu)this.familyReturn=null;
-  const rev=++this.rev,day=this.days[index],theme=themeForDay(day),wasShowing=!!(this.stops?.length&&!this.card.hidden),changed=wasShowing&&this.dayIndex!==index;
+  const rev=++this.rev,day=this.days[index],theme=this.paintingForDay(index),wasShowing=!!(this.stops?.length&&!this.card.hidden),changed=wasShowing&&this.dayIndex!==index;
   this.loadingDay=true;
   if(wasShowing){this.sessionDate.setAttribute("aria-busy","true");this.place(false)}
   else this.status(titleForChild(this.child)+"’s day","Opening "+dateString(day.attendance_date)+"…");
