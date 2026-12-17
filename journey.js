@@ -288,7 +288,10 @@ class NestHomeJourney {
    head.append(el("h3","",title),el("span","nh-account-pending","Coming soon"));section.append(head);
    items.forEach(label=>section.append(el("div","nh-account-planned-row",label)));body.append(section)
   };
-  planned("Enrollment & payments",["Enrollment details & class schedule","Payment history & receipts","Upcoming payments"]);
+  const enrollment=el("section","nh-account-panel");enrollment.append(el("h3","","Enrollment details"));
+  const enrolled=this.child||{},schedule=enrolled.session_enrolled;
+  const enrolledDate=text(enrolled.enrolled_date);if(/^\d{4}-\d{2}-\d{2}/.test(enrolledDate)){const date=new Date(enrolledDate.slice(0,10)+"T12:00:00");if(!isNaN(+date))detail(enrollment,"Enrollment date",date.toLocaleDateString("en-PH",{month:"long",day:"numeric",year:"numeric"}))}
+  detail(enrollment,"Class schedule",text(enrolled.schedule_label)||text(enrolled.class_schedule)||"Not available");body.append(enrollment);
   const privacy=el("section","nh-account-panel"),privacyHead=el("div","nh-account-section-head");
   privacyHead.append(el("h3","","Privacy & sharing"));privacy.append(privacyHead);
   const policyLink=el("a","nh-account-planned-row","Privacy Policy");policyLink.href="privacy.html";policyLink.target="_blank";policyLink.rel="noopener noreferrer";policyLink.style.display="block";policyLink.style.color="inherit";privacy.append(policyLink);
