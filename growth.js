@@ -79,7 +79,6 @@ function render(card,s,m,openMemories){
   if(!m.achievements.length)awards.append(el("p","ng-explain","The first milestones will appear as they are earned."));
   for(const {item,badge} of m.achievements.slice(0,3)){const r=el("div","ng-event");r.append(el("strong","",clean(badge.parent_title)||"A little milestone"),el("span","",date(item.earned_at)||"Milestone earned"));awards.append(r)}body.append(awards);
   const moments=el("section","ng-celebration");moments.append(el("h3","","From the teacher"));const note=m.moments[0];if(note){moments.append(el("p","ng-explain",note.moment),el("p","ng-small",date(note.session_date||note.created_at)))}else moments.append(el("p","ng-explain","Teacher observations will appear here when recorded."));body.append(moments);
-  const back=el("button","nh-pill","Back to daily memories");back.type="button";back.onclick=openMemories;card.append(back);
  }
 }
 window.NestHomeGrowth={model,stops,render};

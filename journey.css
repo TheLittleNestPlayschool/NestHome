@@ -84,3 +84,27 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 @container(height < 650px){#nh-card.nh-development,.ng-body{gap:7px}.ng-domain,.ng-celebration{padding:8px;gap:4px}.ng-garden{gap:3px}.ng-plant-art{width:min(100%,62px)}.ng-milestone{font-size:16px}.ng-small{font-size:11px}.ng-explain{font-size:13px}.ng-stat{padding:6px 3px}}
 @media (orientation:landscape) and (max-height:600px){.ng-garden{grid-template-columns:repeat(9,minmax(0,1fr));align-items:center}.ng-plant-art{width:min(100%,55px)}.ng-plant{font-size:10px}.ng-domains:has(.ng-domain:nth-child(2)){display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px}.ng-body{gap:6px}.ng-domain,.ng-celebration{padding:7px}.ng-milestone{font-size:15px}.ng-body:has(.ng-celebration){display:grid;grid-template-columns:1fr 1fr;align-items:start}}
 @container(height < 650px) and (width < 355px){.ng-domain{padding:7px;gap:3px}.ng-domains{gap:6px}.ng-plant-art{width:min(100%,59px)}}
+/* Compact, floating chapter navigation; leave the painting visible around it. */
+#nh-phone{--nh-nav-space:84px}
+#nh-card{height:min(75cqh,calc(100% - var(--nh-head) - 16px - var(--nh-nav-space) - env(safe-area-inset-bottom)))}
+.nh-chapter-nav{position:absolute;z-index:3;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:5px 11px 4px;border:1px solid #ffffffb0;border-radius:16px;background:#f9f7e9ed;color:#284b37;box-shadow:0 3px 12px #203b2430;display:flex;flex-direction:column;gap:0;align-items:stretch;touch-action:pan-x}
+.nh-nav-line{display:flex;align-items:center;gap:8px;justify-content:center;min-width:0;min-height:24px}
+.nh-nav-name{font:650 12px/1.3 system-ui,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#nh-stage .nh-nav-action{font:700 11px/1.2 system-ui,sans-serif;min-height:28px;padding:0 5px;background:transparent;color:#365c43;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;flex-shrink:0;border-left:1px solid #cbd4bd;border-radius:0}
+.nh-chapter-dots{display:flex;align-items:center;justify-content:safe center;overflow-x:auto;scrollbar-width:none;max-width:100%;touch-action:pan-x;position:relative}
+.nh-chapter-dots::-webkit-scrollbar{display:none}
+#nh-stage .nh-chapter-dot{display:grid;place-items:center;background:transparent;border-radius:6px;padding:0;min-height:29px;min-width:26px;width:26px;flex-shrink:0}
+.nh-dot-mark{display:block;width:7px;height:7px;background:#a8b79e;border-radius:999px;transition:width 140ms,background 140ms}
+.nh-chapter-dot[aria-current] .nh-dot-mark{width:18px;background:#3e684a}
+#nh-phone.nh-bare .nh-chapter-nav{display:none}
+#nh-stage .nh-growth-preview{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px 11px;background:#f9f8eced;border:1px solid #d1dbc2;border-radius:6px;flex-shrink:0;text-shadow:none;color:#284b37;min-height:56px}
+.nh-preview-sprout{width:31px;flex-shrink:0;color:#547744}
+.nh-preview-sprout svg{display:block;width:100%;height:auto}
+.nh-preview-words{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.nh-preview-title{font:700 14px/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+.nh-preview-sub{font:500 12px/1.25 system-ui,sans-serif;color:#4b6a52}
+.nh-preview-chevron{font:26px/1 Georgia,serif;color:#547744}
+.nh-message .nh-growth-preview{margin-top:14px}
+#nh-stage .nh-status-back{margin-top:10px}
+@container(height < 650px){#nh-card{height:calc(100% - var(--nh-head) - 16px - var(--nh-nav-space) - env(safe-area-inset-bottom))}.nh-preview-title{font-size:13px}.nh-preview-sub{font-size:11px}#nh-stage .nh-growth-preview{padding:7px 9px;gap:7px}.nh-preview-sprout{width:25px}}
+@media(orientation:landscape) and (max-height:600px){#nh-phone{--nh-nav-space:74px}#nh-card{height:calc(100% - var(--nh-head) - 8px - var(--nh-nav-space) - env(safe-area-inset-bottom))}.nh-chapter-nav{bottom:calc(6px + env(safe-area-inset-bottom))}}
