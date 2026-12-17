@@ -38,7 +38,6 @@ function buildStops(day,media,child) {
  for (const e of arr(day.moments)){
     if(text(e.moment))stops.push({type:"note",label:"A note from your teacher",title:"A moment to remember",copy:text(e.moment),credit:text(e.teacher_name)||"Your Little Nest teacher"});
  }
- if(media.total_media>0)stops.push({type:"gallery"});
  if(text(c.learning_main_text)||text(c.literacy_desc)||text(c.numeracy_desc)||text(c.fine_motor_desc)){
     stops.push({type:"learning",label:"Learning through play",title:text(c.learning_main_heading)||"Little discoveries",copy:text(c.learning_main_text)||text(c.literacy_desc)||text(c.numeracy_desc)||text(c.fine_motor_desc)});
  }
@@ -55,7 +54,7 @@ class NestHomeJourney {
  constructor(root,request,onSignOut,onPassword){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(){this.close();this.active=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
- close(){this.active=false;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
+ close(){this.active=false;this.album?.close();this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
  make(){
   this.root.replaceChildren();
   this.phone=el("div");this.phone.id="nh-phone";
@@ -74,10 +73,11 @@ class NestHomeJourney {
   this.nav=el("nav","nh-chapter-nav");this.nav.setAttribute("aria-label","Journey chapters");this.nav.hidden=true;
   this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
   this.phone.append(this.paint,this.air,header,this.card,this.message,this.nav);this.root.append(this.phone,this.dialog);
+  this.album=window.NestHomeAlbum?new window.NestHomeAlbum(this):null;
   let start=null,suppressClick=false;
   this.phone.addEventListener("pointerdown",e=>{
    suppressClick=false;if(e.target.closest(".nh-chapter-nav"))return;const tapped=e.target.closest("button");
-   if((tapped&&!tapped.matches(".nh-print,.nh-cover"))||this.loadingDay||!this.stops?.length||!e.isPrimary)return;
+   if((tapped&&!tapped.matches(".nh-print"))||this.loadingDay||!this.stops?.length||!e.isPrimary)return;
    start={x:e.clientX,y:e.clientY,tapped};
    if(!tapped)this.phone.setPointerCapture(e.pointerId)
   });
@@ -96,7 +96,9 @@ class NestHomeJourney {
   this.phone.addEventListener("pointercancel",()=>{start=null;this.place(true)});
   this.phone.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}},true);
   this.paint.onload=()=>{if(this.active)this.place(false)};
-  this.dialog.addEventListener("close",()=>{if(!this.dialog.open){this.dialog.replaceChildren();this.updateMotion()}});
+  this.dialog.addEventListener("close",()=>{if(!this.dialog.open){this.album?.close();this.dialog.replaceChildren();this.updateMotion()}});
+  this.dialog.addEventListener("keydown",e=>this.album?.onKey(e));
+  this.dialog.addEventListener("cancel",e=>this.album?.onCancel(e));
   this.updateMotion()
  }
  status(title,copy,retry){this.card.hidden=true;this.nav.hidden=true;this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry));if(this.mode==="growth")this.message.append(button("nh-pill nh-status-back","Back to journey",()=>this.returnToDays()))}
@@ -155,7 +157,6 @@ class NestHomeJourney {
   this.paint.src=theme.src;
   this.sessionDate.textContent=shortDate(day.attendance_date);this.sessionDate.dateTime=String(day.attendance_date).slice(0,10);this.sessionDate.hidden=false;this.sessionDate.removeAttribute("aria-busy");
   this.stops=buildStops(day,this.mediaData,this.child);
-  if(this.mediaFailed)this.stops.splice(Math.min(2,this.stops.length),0,{type:"galleryError",label:"Photos and videos",title:"Memories",copy:"We couldn’t load these photos and videos. You can try again."});
   if(index===0)this.stops.push(this.growthStop());
   if(index===this.days.length-1)this.stops.push(this.familyStop());
   this.step=atEnd?this.stops.length-1:0;this.loadingDay=false;this.render(false);
@@ -236,14 +237,14 @@ class NestHomeJourney {
  renderChapterNav(){
   const s=this.stops[this.step];if(!s)return;
   this.nav.hidden=false;this.nav.replaceChildren();
-  const line=el("div","nh-nav-line"),label=el("span","nh-nav-name",s.title||(s.type==="gallery"?"Photos and videos":s.label)||"Memories");
+  const line=el("div","nh-nav-line"),label=el("span","nh-nav-name",s.title||s.label||"Memories");
   label.setAttribute("aria-live","polite");label.title=label.textContent;line.append(label);
   if(this.mode!=="growth"&&this.step===this.stops.length-1&&this.dayIndex+1<this.days.length)line.append(button("nh-nav-action","Earlier day",()=>this.openDay(this.dayIndex+1)));
   else if(this.mode!=="growth"&&this.step===0&&this.dayIndex>0)line.append(button("nh-nav-action","More recent day",()=>this.openDay(this.dayIndex-1,true)));
   this.nav.append(line);
   const dots=el("div","nh-chapter-dots");dots.setAttribute("role","group");dots.setAttribute("aria-label","Choose a chapter");
   this.stops.forEach((stop,i)=>{
-   const name=stop.title||(stop.type==="gallery"?"Photos and videos":stop.label)||"Memories",b=button("nh-chapter-dot","",()=>{if(this.loadingDay||this.dialog.open)return;this.step=i;this.render(true);this.nav.querySelectorAll(".nh-chapter-dot")[i]?.focus({preventScroll:true})});
+   const name=stop.title||stop.label||"Memories",b=button("nh-chapter-dot","",()=>{if(this.loadingDay||this.dialog.open)return;this.step=i;this.render(true);this.nav.querySelectorAll(".nh-chapter-dot")[i]?.focus({preventScroll:true})});
    b.append(el("span","nh-dot-mark"));b.setAttribute("aria-label",name+" ("+(i+1)+" of "+this.stops.length+")");b.title=name;
    if(i===this.step)b.setAttribute("aria-current","step");dots.append(b)
   });
@@ -287,36 +288,56 @@ class NestHomeJourney {
   const s=this.stops[this.step];if(!s)return;
   if(this.mode==="daily"&&s.type!=="family")this.familyReturn=null;
   this.message.hidden=true;this.card.hidden=false;this.card.className="nh-"+s.type;this.card.replaceChildren();this.updateHeader(s);this.place(smooth);this.renderChapterNav();
-  if(s.type==="development"){window.NestHomeGrowth.render(this.card,s,this.growthModel,()=>this.returnToDays());}else if(s.type==="growthPreview"){this.renderGrowthPreview(s)}else if(s.type==="family"){this.renderFamily(s)}else if(s.type==="gallery"){this.renderAlbum();}else{
+  if(s.type==="development"){window.NestHomeGrowth.render(this.card,s,this.growthModel,()=>this.returnToDays());}else if(s.type==="growthPreview"){this.renderGrowthPreview(s)}else if(s.type==="family"){this.renderFamily(s)}else{
     this.card.append(el("small","nh-kicker",s.label));
     if(s.title)this.card.append(el(s.type==="intro"?"h1":"h2","",s.title));
     if(s.heading)this.card.append(el("strong","",s.heading));
     const p=el("p","nh-copy",s.copy);this.card.append(p);if(s.credit)this.card.append(el("div","nh-credit",s.credit));
-    if(s.type==="galleryError")this.card.append(button("nh-pill","Try again",()=>this.openDay(this.dayIndex)));
-    if(s.type==="intro"&&this.mediaData.media[0]){const b=this.picture(this.mediaData.media[0],"nh-cover");this.card.append(b)}
+    this.renderCollage(s);
     this.fitCard()
   }
  }
  fitCard(){
-  const card=this.card;if(["nh-growthPreview","nh-family","nh-development"].includes(card?.className))return;const p=card?.querySelector(".nh-copy");if(!p)return;
-  const cover=card.querySelector(".nh-cover");
-  // Keep the card itself fixed. Prioritize the entire story, then fit the photo.
+  const card=this.card;if(card?.hidden||["nh-growthPreview","nh-family","nh-development"].includes(card?.className))return;const p=card?.querySelector(".nh-copy");if(!p)return;
+  const collage=card.querySelector(".nh-collage"),hasPrints=collage?.querySelector(".nh-prints");
+  card.classList.remove("nh-fade-bottom");
   p.style.fontSize="";p.style.lineHeight="";p.style.overflowY="hidden";
-  if(cover){cover.hidden=false;cover.style.height=""}
+  if(collage){collage.classList.toggle("nh-collage-compact",!hasPrints);collage.style.height=""}
   let font=parseFloat(getComputedStyle(p).fontSize);const ratio=parseFloat(getComputedStyle(p).lineHeight)/font||1.4;
   const overflows=()=>p.scrollHeight>p.clientHeight+1||card.scrollHeight>card.clientHeight+1;
-  if(cover&&getComputedStyle(cover).display!=="none"&&overflows()){
-   const height=cover.clientHeight,extra=Math.max(p.scrollHeight-p.clientHeight,card.scrollHeight-card.clientHeight,0);
-   if(height-extra<90)cover.hidden=true;
-   else cover.style.height=(height-extra-4)+"px";
+  if(collage&&hasPrints&&overflows()){
+    const height=collage.clientHeight,extra=Math.max(p.scrollHeight-p.clientHeight,card.scrollHeight-card.clientHeight,0);
+    if(height-extra<126)collage.classList.add("nh-collage-compact");
+    else collage.style.height=(height-extra-4)+"px";
   }
   while(overflows()&&font>14){font=Math.max(14,font-.5);p.style.fontSize=font+"px";p.style.lineHeight=(font*ratio)+"px"}
-  // Rare unusually long teacher notes remain readable without changing card geometry.
   if(overflows())p.style.overflowY="auto";
+  // Reveal the painting only below short text-only stories, never behind the text.
+  if(!collage&&!this.mediaFailed&&!overflows()&&[...card.children].every(n=>n.getBoundingClientRect().bottom<=card.getBoundingClientRect().top+card.clientHeight*.64))card.classList.add("nh-fade-bottom")
  }
- picture(item,cls="nh-print"){const b=button(cls,"",()=>this.viewMedia(item));b.setAttribute("aria-label",item.media_kind==="video"?"Play video":"Open photograph");const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.onerror=()=>{image.remove();b.textContent="Open memory"};b.append(image)}else b.textContent="Open memory";if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b}
- renderAlbum(){this.card.append(el("small","nh-kicker","Through our eyes"),el("h2","","Photos and videos"));const prints=el("div","nh-prints");for(const item of this.mediaData.media.slice(0,3))prints.append(this.picture(item));this.card.append(prints,button("nh-pill nh-gallery-action","View all "+this.mediaData.total_media+" memories →",()=>this.openGallery()))}
- modal(title,full=false){if(this.dialog.open)this.dialog.close();this.dialog.className=full?"nh-full":"";this.dialog.replaceChildren();if(title)this.dialog.append(el("h2","",title));const close=button("nh-close","×",()=>this.dialog.close());close.setAttribute("aria-label","Close");this.dialog.append(close);this.dialog.showModal();this.updateMotion();return this.dialog}
+ picture(item){
+  const b=button("nh-print","",()=>this.openGallery(item));b.setAttribute("aria-label",item.media_kind==="video"?"Open video in album":"Open photograph in album");
+  const url=safeHTTPS(item.thumbnail_url);if(url){const image=el("img");image.src=url;image.alt="";image.draggable=false;image.loading="lazy";image.referrerPolicy="no-referrer";image.onerror=()=>{image.hidden=true;b.classList.add("nh-print-missing");b.append(el("span","nh-print-placeholder","Open memory"))};b.append(image)}else b.append(el("span","nh-print-placeholder","Open memory"));if(item.media_kind==="video")b.append(el("span","nh-video","▶"));return b
+ }
+ renderCollage(s){
+  if(this.mediaFailed){this.card.append(button("nh-pill nh-collage-retry","Photos unavailable · Try again",()=>this.retryMedia()));return}
+  const pool=arr(this.mediaData?.media),total=Number(this.mediaData?.total_media)||pool.length;if(!total)return;
+  const collage=el("section","nh-collage"),head=el("div","nh-collage-head"),label=el("span","nh-collage-label","Moments from this day");
+  head.append(label,button("nh-collage-all","View all "+total+" →",()=>this.openGallery()));collage.append(head);
+  const prints=el("div","nh-prints");
+  if(pool.length){
+   const count=Math.min(pool.length,this.step===0?1:this.step%3===2?2:3),start=this.step%pool.length;
+   for(let k=0;k<count;k++)prints.append(this.picture(pool[(start+k)%pool.length]))
+  }
+  if(prints.children.length)collage.append(prints);else collage.classList.add("nh-collage-compact");
+  this.card.append(collage)
+ }
+ async retryMedia(){
+  if(!this.active||!this.day||this.loadingDay)return;
+  const rev=this.rev;
+  try{const data=await this.firstGallery(this.day);if(rev!==this.rev||!this.active)return;this.mediaData=data;this.mediaFailed=false;this.render(false)}catch(e){if(rev===this.rev&&e.status===401)this.onSignOut()}
+ }
+ openGallery(item){if(this.album)this.album.open(item)}
  dailySnapshot(){return {day:this.day,dayIndex:this.dayIndex,step:this.step,stops:this.stops,theme:this.theme,mediaData:this.mediaData,mediaFailed:this.mediaFailed}}
  returnFromFamily(){
    if(this.mode!=="daily"||this.stops[this.step]?.type!=="family"||this.loadingDay)return;
@@ -335,22 +356,6 @@ class NestHomeJourney {
    const index=this.days.length-1;
    if(this.dayIndex===index&&this.stops.some(s=>s.type==="family")){this.step=this.stops.findIndex(s=>s.type==="family");this.render(true)}
    else return this.openDay(index,true,true)
- }
- async openGallery(){
-   const d=this.modal("Photos and videos");const grid=el("div","nh-media-grid"),status=el("p","nh-muted");d.append(grid,status);const rev=this.rev,student=this.child.id,attendance=this.day.attendance_id;
-   let page=1,loadMore=null,seen=new Set();
-   const current=()=>this.active&&this.rev===rev&&d.open&&grid.isConnected;
-   const fetchPage=async()=>{if(!current())return;status.textContent="Opening memories…";if(loadMore)loadMore.disabled=true;
-    try{const r=page===1?await this.firstGallery(this.day):await this.get("/child_media_gallery",{student_id:student,attendance_id:attendance,page});if(!current())return;for(const item of arr(r.media)){if(!seen.has(item.id)){seen.add(item.id);grid.append(this.picture(item))}}status.textContent=seen.size+" of "+r.total_media+" memories";if(loadMore)loadMore.remove();if(r.next_page!=null){page=r.next_page;loadMore=button("nh-pill","Show more",fetchPage);d.append(loadMore)}}
-    catch(e){if(!current())return;if(e.status===401){this.onSignOut();return}status.textContent="Couldn't load the memories.";if(loadMore)loadMore.remove();loadMore=button("nh-pill","Try again",fetchPage);d.append(loadMore)}
-   };await fetchPage();
- }
- async viewMedia(item){
-  const d=this.modal("",true),area=el("div");area.id="nh-full-media";area.textContent="Opening memory…";d.append(area,button("nh-pill","Back to photos",()=>this.openGallery()));const rev=this.rev;
-  const current=()=>this.active&&rev===this.rev&&d.open&&area.isConnected;
-  try{const r=await this.get("/child_media_view",{student_id:this.child.id,media_id:item.id});if(!current())return;
-   const url=safeHTTPS(r.media?.media_url);if(!url)throw Error("Missing media");const video=r.media.media_kind==="video",v=el(video?"video":"img");if(video){v.controls=true;v.playsInline=true;v.preload="metadata"}else v.alt="A memory from "+dateString(this.day.attendance_date);v.src=url;v.onerror=()=>{if(current()){area.replaceChildren(el("p","","This memory could not be opened."),button("nh-pill","Try again",()=>this.viewMedia(item)))}};area.replaceChildren(v);
-  }catch(e){if(!current())return;if(e.status===401){this.onSignOut();return}area.replaceChildren(el("p","","This memory could not be opened."),button("nh-pill","Try again",()=>this.viewMedia(item)))}
  }
  updateMotion(){
   cancelAnimationFrame(this.frame);this.frame=0;const canvas=this.air;if(!canvas)return;const ctx=canvas.getContext("2d");const w=this.phone.clientWidth,h=this.phone.clientHeight,scale=Math.min(devicePixelRatio||1,1.5);canvas.width=w*scale;canvas.height=h*scale;ctx.scale(scale,scale);
