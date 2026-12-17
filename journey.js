@@ -244,7 +244,7 @@ class NestHomeJourney {
   const d=this.dialog;d.className="nh-album nh-account-screen";d.setAttribute("aria-label","Your account");d.replaceChildren();
   const background=el("img","nh-account-paint");background.src=this.theme?.src||settings[0].src;background.alt="";background.draggable=false;background.setAttribute("aria-hidden","true");background.style.transform=this.paint?.style.transform||"translate3d(0,0,0)";
   const header=el("header","na-head nh-account-head"),brand=el("div","nh-account-brand"),mark=el("img","nh-brand-mark"),heading=el("div");
-  mark.src="assets/nh_logo.webp";mark.alt="";heading.append(el("h2","","Your account"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,heading);header.append(brand);
+  mark.src="assets/nh_logo.webp";mark.alt="";heading.append(el("h2","","Your account"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,heading);header.append(brand,button("nh-header-account nh-account-signout","Sign out",()=>this.onSignOut()));
   const body=el("div","nh-account-scroll"),profile=el("section","nh-account-panel"),user=this.account||{},parent=this.parentProfile||user.parent||{};
   const fullName=p=>text(p.full_name)||text(p.name)||[text(p.first_name),text(p.last_name)].filter(Boolean).join(" ");
   const name=fullName(parent)||fullName(user);
@@ -280,7 +280,7 @@ class NestHomeJourney {
   const school=this.child||{};detail(contact,"Your playschool",text(school.franchise_name)||text(school.branch_name)||"Not available");
   detail(contact,"Branch phone",text(school.branch_phone)||text(school.franchise_phone)||"Not available");detail(contact,"Branch email",text(school.branch_email)||text(school.franchise_email)||"Not available");
   detail(contact,"Message the playschool","Coming soon");body.append(contact);
-  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account & security"),button("nh-family-item","Change password",()=>this.onPassword()),button("nh-pill nh-primary","Sign out",()=>this.onSignOut()));body.append(actions);
+  const actions=el("section","nh-account-panel nh-account-actions");actions.append(el("h3","","Account & security"),button("nh-account-password","Change password",()=>this.onPassword()));body.append(actions);
   const nav=el("nav","nh-chapter-nav na-context-nav nh-account-nav"),line=el("div","nh-nav-line");
   nav.setAttribute("aria-label","Account navigation");
   const back=button("nh-nav-origin",this.mode==="growth"?"← Back to growth":"← Back to journey",()=>d.close());

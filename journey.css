@@ -330,6 +330,10 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage .nh-account-panel button{min-height:38px;padding:6px 10px;font-size:13px}
 .nh-account-panel.nh-account-actions{margin-top:0}
 #nh-stage .nh-account-actions button{width:100%}
-#nh-stage .nh-account-actions .nh-primary{background:#486e55;color:white;box-shadow:none}
+#nh-stage .nh-account-actions .nh-account-password{display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;border-top:1px solid #b8cbb488;border-radius:0;color:#244331;font-size:12px;font-weight:500;min-height:35px;padding:5px 0;box-shadow:none}
+.nh-account-password::after{content:"›";font-size:18px;line-height:1;color:#49694c}
+#nh-stage .nh-account-password:hover{color:#173528}
+#nh-stage .nh-account-signout{flex-shrink:0;white-space:nowrap;background:#e2ebd9;border:1px solid #c7d7bb;font-size:12px;min-height:34px;padding:6px 10px}
+@media(max-width:350px){#nh-stage .nh-account-head h2{font-size:21px}#nh-stage .nh-account-brand .nh-brand-mark{width:34px;height:34px}.nh-account-brand{gap:6px}#nh-stage .nh-account-signout{padding-inline:7px;font-size:11px}}
 .nh-account-nav{width:calc(100% - 28px);max-width:100%;margin-top:3px;background:#f9f7e9ed}
 @media(orientation:landscape) and (max-height:600px){#nh-stage #nh-modal.nh-account-screen[open]{width:100%}.nh-account-head{height:calc(52px + env(safe-area-inset-top))}.nh-account-scroll{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:8px 4%}}
