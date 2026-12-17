@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f6ef">
   <meta name="description" content="NestHome — your family's Little Nest experience.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/nh_logo.webp">
   <title>NestHome · The Little Nest Playschool</title>
   <style>
     :root{color-scheme:light;--paper:#f8f6ef;--ink:#244332;--muted:#48634f;--line:#cddbc5;--primary:#486e55;--primary-hover:#365741;--soft:#e7eee4;--error:#a03636}
@@ -162,7 +164,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(),15000);
       try {
-        const response = await fetch((path.startsWith("/nesthome_notification")?"https://x58r-xped-p4y6.n7e.xano.io/api:mOuUVQLY":API_BASE) + path,{
+        const response = await fetch(((path.startsWith("/nesthome_notification")||path.startsWith("/nesthome_push_"))?"https://x58r-xped-p4y6.n7e.xano.io/api:mOuUVQLY":API_BASE) + path,{
           method,headers,cache:"no-store",signal:controller.signal,
           ...(body === undefined ? {} : {body:JSON.stringify(body)})
         });
@@ -283,6 +285,9 @@
     window.addEventListener("resize",() => { if (journey.active) journey.updateMotion(); });
     restore();
   </script>
+<script>
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("NestHome service worker:",error));
+</script>
 </body>
 </html>
 

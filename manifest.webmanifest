@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "NestHome · The Little Nest Playschool",
+  "short_name": "NestHome",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6ef",
+  "theme_color": "#f8f6ef",
+  "icons": [
+    {
+      "src": "assets/nh_logo.webp",
+      "sizes": "any",
+      "type": "image/webp"
+    }
+  ]
+}
