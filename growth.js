@@ -65,7 +65,6 @@ function render(card,s,m,openMemories){
   if(!m.moments.length)moments.append(el("p","ng-explain","Little moments shared by your teacher will appear here."));
   for(const note of m.moments.slice(0,3)){const r=el("div","ng-event");r.append(el("p","ng-explain",note.moment),el("span","",date(note.session_date||note.created_at)));moments.append(r)}
   body.append(moments);
-  const back=el("button","nh-pill nh-primary ng-return","Back to journey");back.type="button";back.onclick=openMemories;card.append(back)
  }
 }
 window.NestHomeGrowth={model,stops,render};

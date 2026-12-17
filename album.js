@@ -75,11 +75,11 @@ class NestHomeAlbum{
  open(selected){
   if(!this.j.day||!this.j.child||!this.j.active||this.j.loadingDay)return;
   this.close();const day=this.j.day,dialog=this.j.dialog;
-  const s={rev:this.j.rev,student:this.j.child.id,attendance:day.attendance_id,date:day.attendance_date,day,items:[],selectedId:selected?.id!=null?String(selected.id):null,index:-1,total:Number(this.j.mediaData?.total_media)||0,next:1,seenPages:new Set(),busy:false,abort:new AbortController(),selection:0,detail:null,composer:null,mode:"grid",selecting:false,selected:new Set(),batchBusy:false};
+  const s={rev:this.j.rev,student:this.j.child.id,attendance:day.attendance_id,date:day.attendance_date,day,items:[],selectedId:selected?.id!=null?String(selected.id):null,index:-1,total:Number(this.j.mediaData?.total_media)||0,next:1,seenPages:new Set(),busy:false,abort:new AbortController(),selection:0,detail:null,composer:null,mode:"grid",selecting:false,selected:new Set(),batchBusy:false,originStep:this.j.step,originStops:this.j.stops.slice(),navAction:null};
   mergeMedia(s.items,this.j.mediaData?.media);this.state=s;
   
   dialog.className="nh-album";dialog.setAttribute("aria-label","Photos and videos from "+displayDate(s.date));dialog.replaceChildren();
-  const head=el("header","na-head"),title=el("div","na-head-title");title.append(el("h2","","Photos & videos"),el("p","na-date",displayDate(s.date)));s.back=button("nh-pill na-back","← Back to journey",()=>s.mode==="detail"?this.showGrid(s):dialog.close());head.append(title,s.back);
+  const head=el("header","na-head"),title=el("div","na-head-title");title.append(el("h2","","Photos & videos"),el("p","na-date",displayDate(s.date)));head.append(title);
   s.gallery=el("div","na-gallery");
   const toolbar=el("div","na-gallery-toolbar");s.gridCount=el("span","na-grid-count");
   s.selectMode=button("nh-pill na-select-mode","Select",()=>this.toggleSelection(s));
@@ -89,7 +89,7 @@ class NestHomeAlbum{
   s.progress=el("div","na-progress");s.progress.setAttribute("role","status");
   s.gridInfo=el("div","na-grid-info");s.gridInfo.setAttribute("role","status");
   s.batchFooter=el("div","na-batch-footer");s.batchNote=el("span","na-batch-note");s.batch=button("nh-pill nh-primary","Download selected",()=>this.downloadSelected(s));s.batchFooter.append(s.batchNote,s.batch);s.batchFooter.hidden=true;
-  s.gallery.append(toolbar,scroll,s.progress,s.gridInfo,s.batchFooter);
+  s.gallery.append(toolbar,scroll,s.progress,s.gridInfo);
   s.main=el("div","na-main na-detail");s.main.hidden=true;
   s.viewer=el("div","na-viewer");s.viewer.setAttribute("aria-live","polite");
   const controls=el("div","na-controls");s.prev=button("nh-pill na-arrow","‹",()=>this.advance(s,-1));s.prev.setAttribute("aria-label","Previous memory");
@@ -99,15 +99,41 @@ class NestHomeAlbum{
   const actions=el("div","na-actions");
   s.download=button("nh-pill na-download","Download",()=>this.download(s));s.download.disabled=true;
   s.post=button("nh-pill nh-primary na-post","Create social post",()=>this.openComposer(s));s.post.disabled=true;
-  actions.append(s.download,s.post);
+  actions.append(s.download,s.post);s.detailActions=actions;
   s.actionInfo=el("div","na-action-info");s.actionInfo.setAttribute("role","status");
-  s.main.append(s.viewer,controls,s.actionInfo,actions);dialog.append(head,s.gallery,s.main);
+  s.main.append(s.viewer,controls,s.actionInfo);this.makeNavigation(s);dialog.append(head,s.gallery,s.main,s.nav);
   if(!dialog.open)dialog.showModal();this.j.updateMotion();
   s.viewer.addEventListener("pointerdown",e=>{if(!e.isPrimary||s.composer)return;if(e.target.tagName==="VIDEO"&&e.clientY>e.target.getBoundingClientRect().bottom-60)return;s.drag={x:e.clientX,y:e.clientY}});
   s.viewer.addEventListener("pointerup",e=>{if(!s.drag)return;const d=s.drag;s.drag=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))this.advance(s,dx<0?1:-1)});
   s.viewer.addEventListener("pointercancel",()=>s.drag=null);
   this.refreshGrid(s);
   this.loadPages(s);
+ }
+ makeNavigation(s){
+  const nav=el("nav","nh-chapter-nav na-context-nav");nav.setAttribute("aria-label","Story and album navigation");s.nav=nav;
+  const line=el("div","nh-nav-line na-context-line"),name=this.j.chapterTitle(s.originStops[s.originStep]),origin=button("nh-nav-origin","← "+name,()=>this.returnToStory(s,s.originStep));
+  origin.title="Back to "+name;origin.setAttribute("aria-label","Back to "+name);
+  s.navLabel=el("span","nh-nav-name na-context-current","Photos & videos");s.navLabel.setAttribute("aria-live","polite");line.append(origin,s.navLabel);
+  const row=el("div","na-context-row");s.navDots=this.j.makeChapterDots(s.originStops,s.originStep,i=>this.returnToStory(s,i));
+  s.navAlbum=button("nh-nav-action na-route-link","Album",()=>{if(s.composer)this.closeComposer(s);this.showGrid(s)});s.navAlbum.setAttribute("aria-label","Back to album");
+  s.navPhoto=button("nh-nav-action na-route-link","Photo",()=>this.closeComposer(s));s.navPhoto.setAttribute("aria-label","Back to photograph");
+  row.append(s.navDots,s.navAlbum,s.navPhoto);
+  s.navActions=el("div","na-context-actions");nav.append(line,row,s.navActions)
+ }
+ updateNavigation(s){
+  if(!s.nav||!this.current(s))return;
+  const composing=!!s.composer,detail=s.mode==="detail",m=s.items[s.index];
+  const title=composing?"Create post":detail?(isVideo(m)?"Video ":"Photo ")+(s.index+1)+" of "+Math.max(s.total,s.items.length):"Photos & videos";
+  s.navLabel.textContent=title;s.navAlbum.hidden=!detail;s.navPhoto.hidden=!composing;
+  const action=composing?s.composer.footer:detail?s.detailActions:s.selecting?s.batchFooter:null;
+  if(s.navAction!==action){s.navAction=action;s.navActions.replaceChildren(...(action?[action]:[]))}
+  s.navActions.hidden=!action;this.j.centerChapterDot(s.navDots,s.originStep)
+ }
+ returnToStory(s,index){
+  if(!this.current(s)||index<0||index>=s.originStops.length)return;
+  const shouldJump=index!==s.originStep;
+  this.close();this.j.dialog.close();
+  if(shouldJump&&this.j.active&&this.j.stops[index]){this.j.step=index;this.j.render(true);this.j.nav.querySelectorAll(".nh-chapter-dot")[index]?.focus({preventScroll:true})}
  }
  refreshGrid(s){
   if(!this.current(s))return;
@@ -158,12 +184,12 @@ class NestHomeAlbum{
  }
  showGrid(s){
   if(!this.current(s)||s.composer)return;
-  s.selection++;s.detail=null;s.index=-1;s.mode="grid";s.viewer.replaceChildren();s.actionInfo.replaceChildren();s.main.hidden=true;s.gallery.hidden=false;s.back.textContent="← Back to journey";this.refreshGrid(s);
+  s.selection++;s.detail=null;s.index=-1;s.mode="grid";s.viewer.replaceChildren();s.actionInfo.replaceChildren();s.main.hidden=true;s.gallery.hidden=false;this.refreshGrid(s);
   const tile=Array.from(s.grid.children).find(b=>b.dataset.mediaId===s.selectedId);tile?.focus?.({preventScroll:true});
  }
  updateControls(s){
   s.prev.disabled=s.index<=0;s.nextButton.disabled=s.index<0||s.index>=s.items.length-1;
-  s.counter.textContent=s.index>=0?(s.index+1)+" of "+Math.max(s.total,s.items.length):s.items.length?"Choose a memory":"No memories";
+  s.counter.textContent=s.index>=0?(s.index+1)+" of "+Math.max(s.total,s.items.length):s.items.length?"Choose a memory":"No memories";this.updateNavigation(s);
  }
  async loadPages(s){
   if(!this.current(s)||s.busy||s.next==null)return;
@@ -187,7 +213,7 @@ class NestHomeAlbum{
  onKey(e){const s=this.state;if(!s||!this.current(s)||s.composer||s.mode!=="detail"||e.target?.tagName==="VIDEO")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();this.advance(s,e.key==="ArrowLeft"?-1:1)}}
  async select(s,i){
   if(!this.current(s)||s.composer||s.batchBusy||i<0||i>=s.items.length)return;
-  s.mode="detail";s.gallery.hidden=true;s.main.hidden=false;s.back.textContent="← Back to album";
+  s.mode="detail";s.gallery.hidden=true;s.main.hidden=false;
   const m=s.items[i],seq=++s.selection;s.index=i;s.selectedId=String(m.id);s.detail=null;s.download.disabled=true;s.post.disabled=true;s.post.hidden=isVideo(m);s.actionInfo.replaceChildren();
   s.viewer.replaceChildren(el("p","","Opening "+(isVideo(m)?"video":"photo")+"…"));
   this.updateControls(s);
@@ -272,7 +298,7 @@ class NestHomeAlbum{
  async openComposer(s){
   if(!this.current(s)||!s.detail||isVideo(s.detail.media)||s.composer)return;
   const seq=s.selection,dialog=this.j.dialog,view=el("div","na-composer"),head=el("header","na-compose-head");
-  const title=el("h2","","Create social post"),back=button("nh-pill na-back","← Back to photo",()=>this.closeComposer(s));head.append(title,back);
+  const title=el("h2","","Create social post");head.append(title);
   const body=el("div","na-compose-body"),preview=el("div","na-post-preview"),status=el("p","na-compose-status","Preparing your picture…");preview.append(status);
   const formats=el("div","na-format");formats.setAttribute("aria-label","Post format");
   const fb=button("nh-pill","Facebook",()=>chooseFormat("facebook")),tt=button("nh-pill","TikTok",()=>chooseFormat("tiktok"));formats.append(fb,tt);body.append(formats,preview);
@@ -281,8 +307,8 @@ class NestHomeAlbum{
   const footer=el("div","na-actions"),save=button("nh-pill na-download","Download post",()=>{if(s.composer===c&&c.file&&check.checked)downloadBlob(c.file,c.file.name)}),share=button("nh-pill nh-primary na-share","Share post",()=>this.sharePost(s,c));
   save.disabled=share.disabled=true;share.hidden=true;footer.append(save,share);
   const feedback=el("p","na-compose-feedback");feedback.setAttribute("role","status");
-  body.append(captionLabel,permission,feedback);view.append(head,body,footer);
-  const c={view,caption,check,save,share,feedback,preview,canvas:el("canvas","na-post-canvas"),photo:null,logo:null,file:null,revision:0,seq,format:"facebook"};s.composer=c;s.main.hidden=true;dialog.querySelector(".na-head").hidden=true;dialog.append(view);
+  body.append(captionLabel,permission,feedback);view.append(head,body);
+  const c={view,footer,caption,check,save,share,feedback,preview,canvas:el("canvas","na-post-canvas"),photo:null,logo:null,file:null,revision:0,seq,format:"facebook"};s.composer=c;s.main.hidden=true;dialog.querySelector(".na-head").hidden=true;dialog.append(view);this.updateNavigation(s);
   const live=()=>this.current(s)&&s.composer===c&&seq===s.selection;
   const chooseFormat=format=>{if(!live())return;c.format=format;fb.setAttribute("aria-pressed",String(format==="facebook"));tt.setAttribute("aria-pressed",String(format==="tiktok"));if(c.photo&&c.logo)this.renderPost(s,c)};
   chooseFormat("facebook");
@@ -320,7 +346,7 @@ class NestHomeAlbum{
   try{await navigator.share({files:[c.file]});if(this.current(s)&&s.composer===c)c.feedback.textContent="Share sheet closed."}
   catch(e){if(this.current(s)&&s.composer===c&&e.name!=="AbortError")c.feedback.textContent="Sharing wasn't completed. You can download the post instead."}
  }
- closeComposer(s){if(!this.current(s)||!s.composer)return;const c=s.composer;s.composer=null;c.view.remove();s.main.hidden=false;this.j.dialog.querySelector(".na-head").hidden=false}
+ closeComposer(s){if(!this.current(s)||!s.composer)return;const c=s.composer;s.composer=null;c.view.remove();s.main.hidden=false;this.j.dialog.querySelector(".na-head").hidden=false;this.updateNavigation(s)}
  onCancel(e){const s=this.state;if(s&&this.current(s)){if(s.composer){e.preventDefault();this.closeComposer(s)}else if(s.mode==="detail"){e.preventDefault();this.showGrid(s)}else if(s.selecting&&!s.batchBusy){e.preventDefault();this.toggleSelection(s)}}}
 }
 window.NestHomeAlbum=NestHomeAlbum;

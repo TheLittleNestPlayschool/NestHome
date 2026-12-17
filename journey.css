@@ -252,3 +252,23 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage .na-format button{background:#e4ecda;border:1px solid #ccd9c2;color:#294c35;min-height:40px;box-shadow:none}
 #nh-stage .na-format button[aria-pressed="true"]{background:#486e55;color:#fff;border-color:#486e55}
 @media(max-height:600px){.na-gallery{padding:8px;gap:6px}.na-grid{gap:5px}.na-detail .na-viewer,.na-detail .na-full-media{max-height:44dvh}}
+
+/* The same chapter navigation remains available in each nested view. */
+.nh-growth-header{font:650 13px/1.3 system-ui,sans-serif;color:#365c43;text-align:right;white-space:nowrap}
+#nh-stage .nh-nav-origin{background:transparent;color:#365c43;font:700 12px/1.25 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:2px 5px;min-height:32px;min-width:0;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border-radius:5px;flex:0 1 auto}
+.nh-nav-line:has(.nh-nav-origin){justify-content:space-between}
+.nh-nav-line:has(.nh-nav-origin) .nh-nav-name{min-width:0;text-align:right;flex:1 1 auto}
+.na-context-nav{position:relative;z-index:auto;bottom:auto;left:auto;transform:none;width:calc(100% - 24px);max-width:100%;align-self:center;flex-shrink:0;order:10;margin:4px 0 calc(9px + env(safe-area-inset-bottom));padding:5px 9px 6px;background:#f6f7e9;border-color:#d7dfcd;box-shadow:0 3px 12px #203b241a}
+.na-context-line{gap:5px}
+.na-context-row{display:flex;align-items:center;gap:4px;min-width:0}
+.na-context-row .nh-chapter-dots{flex:1 1 auto;min-width:0;max-width:100%}
+#nh-stage .na-context-row .na-route-link{min-height:34px;padding-inline:7px;font-size:12px}
+.na-context-actions{border-top:1px solid #d5decb;padding-top:7px;margin-top:4px;min-width:0}
+.na-context-actions .na-actions{gap:6px}
+.na-context-actions .na-batch-footer{border:0;padding:0}
+.na-gallery,.na-main{padding-bottom:4px}
+.na-detail .na-viewer,.na-detail .na-full-media{max-height:min(47dvh,385px)}
+.na-composer{order:1}
+.na-compose-body{padding-bottom:4px}
+.na-post-preview{height:min(43dvh,420px)}
+@media(max-height:600px){.na-context-nav{margin-bottom:calc(4px + env(safe-area-inset-bottom));padding:3px 6px 4px}.na-context-actions{margin-top:1px;padding-top:4px}.na-detail .na-viewer,.na-detail .na-full-media{max-height:36dvh}.na-post-preview{height:min(36dvh,260px)}}

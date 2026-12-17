@@ -44,8 +44,9 @@
     .notice{border-radius:12px;background:var(--soft);padding:13px 15px;color:var(--ink);font-size:13px;margin:16px 0}
     .error{color:var(--error);font-size:13px;margin:0 0 15px;overflow-wrap:anywhere}
     .fine{font-size:12px;color:var(--muted);margin:7px 0 0}
-    .loading{min-height:160px;display:grid;place-content:center;text-align:center;color:var(--muted)}
-    .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;margin:0 auto 15px;animation:rotate .8s linear infinite}
+    .loading{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--paper);text-align:center;color:var(--muted);font-size:14px;padding:24px}
+    .loading-logo{width:100px;height:100px;object-fit:contain;border-radius:50%;animation:rotate 3s linear infinite}
+    @media(prefers-reduced-motion:reduce){.loading-logo{animation:none}}
     @keyframes rotate{to{transform:rotate(360deg)}}
     .account-actions{display:grid;gap:10px}
     .secondary{background:var(--soft);color:var(--primary)}
@@ -113,10 +114,11 @@
     }
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
   </style>
-  <link rel="stylesheet" href="journey.css?v=11">
+  <link rel="stylesheet" href="journey.css?v=12">
 </head>
 <body>
-  <main class="layout">
+  <div id="loading-view" class="loading" role="status"><img class="loading-logo" src="assets/nh_logo.webp" alt="" aria-hidden="true"><span>Opening NestHome…</span></div>
+  <main class="layout" hidden>
     <section class="identity" aria-label="NestHome">
       <div class="brand">
         <img class="nest-mark" src="assets/nh_logo.webp" alt="" aria-hidden="true">
@@ -127,7 +129,6 @@
       <div class="decoration" aria-hidden="true"></div>
     </section>
     <section class="panel" aria-label="NestHome account">
-      <div id="loading-view" class="loading" role="status"><div class="spinner" aria-hidden="true"></div><span>Opening NestHome…</span></div>
       <div id="login-view" hidden>
         <h2>Welcome home</h2>
         <p class="lede">Sign in with the account provided by your playschool.</p>
@@ -178,9 +179,9 @@
   </main>
 
   <section id="nh-stage" hidden aria-label="Your child’s journey"></section>
-  <script src="growth.js?v=3"></script>
-  <script src="album.js?v=2"></script>
-  <script src="journey.js?v=11"></script>
+  <script src="growth.js?v=4"></script>
+  <script src="album.js?v=3"></script>
+  <script src="journey.js?v=12"></script>
   <script>
     "use strict";
     const API_BASE = "https://x58r-xped-p4y6.n7e.xano.io/api:CtKbJllm";
@@ -197,6 +198,7 @@
     }
     function showView(name) {
       views.forEach(view => { $(view + "-view").hidden = view !== name; });
+      document.querySelector(".layout").hidden = name === "loading";
     }
     function errorText(id,message) {
       $(id).textContent = message || "";
@@ -262,7 +264,7 @@
       const firstName = typeof user.first_name === "string" ? user.first_name.trim() : "";
       $("account-title").textContent = firstName ? "Welcome, " + firstName : "Welcome home";
       errorText("account-message",notice || "");
-      showView("account");
+      showView("loading");
       journey.open();
     }
     async function restore(notice) {
@@ -284,12 +286,14 @@
       errorText("login-error","");
       if (!user_id || !password) { errorText("login-error","Enter your User ID and password."); return; }
       busy("login-submit",true,"Sign in","Signing in…");
+      showView("loading");
       try {
         const result = await request("/auth/login",{method:"POST",body:{user_id,password},authenticated:false});
         if (typeof result.authToken !== "string" || !result.authToken) throw apiError(502);
         saveToken(result.authToken);
         await restore();
       } catch (error) {
+        showView("login");
         errorText("login-error",[401,403].includes(error.status) ? "Sign-in was denied. Check your User ID and password." :
           [400,422].includes(error.status) ? "The sign-in request was rejected (" + error.status + "). Please contact your school admin." :
           error.status === 429 ? "Too many attempts. Please wait before trying again." :
@@ -335,7 +339,7 @@
     $("logout").addEventListener("click",signOut);
     $("retry-logout").addEventListener("click",signOut);
     $("retry").addEventListener("click",() => restore());
-    const journey = new window.NestHomeJourney($("nh-stage"),request,signOut,() => openPassword(false));
+    const journey = new window.NestHomeJourney($("nh-stage"),request,signOut,() => openPassword(false),() => { $("loading-view").hidden = true; });
     document.addEventListener("visibilitychange",() => { if (journey.active) journey.updateMotion(); });
     window.addEventListener("resize",() => { if (journey.active) journey.updateMotion(); });
     restore();
