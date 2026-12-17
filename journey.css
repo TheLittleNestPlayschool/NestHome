@@ -272,3 +272,35 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 .na-compose-body{padding-bottom:4px}
 .na-post-preview{height:min(43dvh,420px)}
 @media(max-height:600px){.na-context-nav{margin-bottom:calc(4px + env(safe-area-inset-bottom));padding:3px 6px 4px}.na-context-actions{margin-top:1px;padding-top:4px}.na-detail .na-viewer,.na-detail .na-full-media{max-height:36dvh}.na-post-preview{height:min(36dvh,260px)}}
+
+/* Family is a memory hub; account actions now live in the header. */
+.nh-header-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0;flex-shrink:0}
+#nh-stage .nh-header-account{padding:8px 9px;border:1px solid #c7d7bb;border-radius:6px;background:#e2ebd9;color:#345740;font-size:12px;font-weight:700;white-space:nowrap;min-height:36px}
+#nh-stage .nh-header-account:hover{background:#d4e3c9}
+.nh-account-menu{display:flex;flex-direction:column;gap:9px}
+#nh-stage .nh-account-dialog{padding:22px;max-width:340px}
+#nh-stage .nh-account-dialog h2{margin:0 0 18px;font:30px/1.2 Georgia,serif}
+#nh-stage .nh-account-cancel{background:transparent;box-shadow:none;color:#42694c}
+#nh-stage .nh-memory-link{display:flex;align-items:center;gap:10px;min-height:52px}
+.nh-memory-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;background:#e2edda;border:1px solid #ccd9c2;border-radius:6px;color:#42694c}
+.nh-memory-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.nh-memory-chevron{margin-left:auto;color:#648363;font-size:21px;line-height:1}
+.nh-memory-links{margin-top:6px}
+@container(width < 455px){.nh-header{padding-inline:3.5%;gap:5px}.nh-header-tools{gap:6px}.nh-logo{gap:6px}#nh-stage .nh-brand-mark{width:36px;height:36px}.nh-brand-name{font-size:23px}.nh-brand-caption{font-size:7px}.nh-session-date{font-size:11px}.nh-header-label{font-size:10px}.nh-calendar-mark{display:none}#nh-stage .nh-header-account{font-size:11px;padding-inline:7px;min-height:34px}}
+@container(width < 355px){#nh-stage .nh-brand-mark{width:30px;height:30px}.nh-brand-name{font-size:20px}.nh-brand-caption{font-size:6.4px;letter-spacing:0}.nh-header-tools{gap:4px}#nh-stage .nh-header-account{font-size:10px;padding-inline:6px}.nh-session-date{font-size:10px}.nh-header-label{font-size:9px}}
+/* Date-grouped history, with photo thumbnails fetched only for nearby dates. */
+.nh-history-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;touch-action:pan-y}
+.nh-history-list{display:flex;flex-direction:column;gap:9px}
+#nh-stage .nh-history-day{text-align:left;display:flex;flex-direction:column;gap:7px;width:100%;min-height:54px;background:#fdfcf5;border:1px solid #d4dfcc;color:#244a34;border-radius:7px;padding:11px 13px}
+.nh-history-day-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.nh-history-day-line strong{font-size:14px;line-height:1.35}
+.nh-history-chevron{font-size:22px;line-height:1;color:#61825e}
+.nh-history-theme,.nh-history-meta{font-size:12px;color:#597361;line-height:1.35}
+.nh-history-previews{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:22px}
+.nh-history-thumb-strip{display:flex;gap:5px;max-width:75%}
+.nh-history-thumb{position:relative;display:block;width:clamp(44px,15vw,70px);aspect-ratio:1;background:#e5ecd9;border-radius:4px;overflow:hidden}
+.nh-history-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.nh-history-thumb span{position:absolute;right:3px;bottom:3px;background:#244a34b0;color:#fff;padding:1px 4px;border-radius:3px;font-size:11px}
+.nh-history-info{padding:8px 3px;color:#627660;font-size:12px;line-height:1.4}
+.nh-history-info:empty{display:none}
+#nh-stage .nh-history-more{margin-top:4px;width:100%;min-height:38px}

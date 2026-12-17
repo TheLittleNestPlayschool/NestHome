@@ -72,11 +72,11 @@ class NestHomeAlbum{
  constructor(journey){this.j=journey;this.state=null}
  current(s){return this.state===s&&this.j.active&&this.j.rev===s.rev&&String(this.j.child?.id)===String(s.student)&&this.j.dialog.open}
  close(){const s=this.state;if(s){s.abort.abort();s.selection++;s.composer=null;this.state=null}}
- open(selected){
-  if(!this.j.day||!this.j.child||!this.j.active||this.j.loadingDay)return;
-  this.close();const day=this.j.day,dialog=this.j.dialog;
-  const s={rev:this.j.rev,student:this.j.child.id,attendance:day.attendance_id,date:day.attendance_date,day,items:[],selectedId:selected?.id!=null?String(selected.id):null,index:-1,total:Number(this.j.mediaData?.total_media)||0,next:1,seenPages:new Set(),busy:false,abort:new AbortController(),selection:0,detail:null,composer:null,mode:"grid",selecting:false,selected:new Set(),batchBusy:false,originStep:this.j.step,originStops:this.j.stops.slice(),navAction:null};
-  mergeMedia(s.items,this.j.mediaData?.media);this.state=s;
+ open(selected,context=null){
+  const day=context?.day||this.j.day;if(!day||!this.j.child||!this.j.active||this.j.loadingDay)return;
+  this.close();const dialog=this.j.dialog,initial=context?context.mediaData:this.j.mediaData;
+  const s={rev:this.j.rev,student:this.j.child.id,attendance:day.attendance_id,date:day.attendance_date,day,items:[],selectedId:selected?.id!=null?String(selected.id):null,index:-1,total:Number(initial?.total_media)||0,next:1,seenPages:new Set(),busy:false,abort:new AbortController(),selection:0,detail:null,composer:null,mode:"grid",selecting:false,selected:new Set(),batchBusy:false,originStep:this.j.step,originStops:this.j.stops.slice(),navAction:null,context};
+  mergeMedia(s.items,initial?.media);this.state=s;
   
   dialog.className="nh-album";dialog.setAttribute("aria-label","Photos and videos from "+displayDate(s.date));dialog.replaceChildren();
   const head=el("header","na-head"),title=el("div","na-head-title");title.append(el("h2","","Photos & videos"),el("p","na-date",displayDate(s.date)));head.append(title);
@@ -111,7 +111,7 @@ class NestHomeAlbum{
  }
  makeNavigation(s){
   const nav=el("nav","nh-chapter-nav na-context-nav");nav.setAttribute("aria-label","Story and album navigation");s.nav=nav;
-  const line=el("div","nh-nav-line na-context-line"),name=this.j.chapterTitle(s.originStops[s.originStep]),origin=button("nh-nav-origin","← "+name,()=>this.returnToStory(s,s.originStep));
+  const line=el("div","nh-nav-line na-context-line"),name=s.context?.originLabel||this.j.chapterTitle(s.originStops[s.originStep]),origin=button("nh-nav-origin","← "+name,()=>this.returnToOrigin(s));
   origin.title="Back to "+name;origin.setAttribute("aria-label","Back to "+name);
   s.navLabel=el("span","nh-nav-name na-context-current","Photos & videos");s.navLabel.setAttribute("aria-live","polite");line.append(origin,s.navLabel);
   const row=el("div","na-context-row");s.navDots=this.j.makeChapterDots(s.originStops,s.originStep,i=>this.returnToStory(s,i));
@@ -129,6 +129,7 @@ class NestHomeAlbum{
   if(s.navAction!==action){s.navAction=action;s.navActions.replaceChildren(...(action?[action]:[]))}
   s.navActions.hidden=!action;this.j.centerChapterDot(s.navDots,s.originStep)
  }
+ returnToOrigin(s){if(!this.current(s))return;if(s.context?.onReturn){const back=s.context.onReturn;this.close();back()}else this.returnToStory(s,s.originStep)}
  returnToStory(s,index){
   if(!this.current(s)||index<0||index>=s.originStops.length)return;
   const shouldJump=index!==s.originStep;
@@ -347,7 +348,7 @@ class NestHomeAlbum{
   catch(e){if(this.current(s)&&s.composer===c&&e.name!=="AbortError")c.feedback.textContent="Sharing wasn't completed. You can download the post instead."}
  }
  closeComposer(s){if(!this.current(s)||!s.composer)return;const c=s.composer;s.composer=null;c.view.remove();s.main.hidden=false;this.j.dialog.querySelector(".na-head").hidden=false;this.updateNavigation(s)}
- onCancel(e){const s=this.state;if(s&&this.current(s)){if(s.composer){e.preventDefault();this.closeComposer(s)}else if(s.mode==="detail"){e.preventDefault();this.showGrid(s)}else if(s.selecting&&!s.batchBusy){e.preventDefault();this.toggleSelection(s)}}}
+ onCancel(e){const s=this.state;if(s&&this.current(s)){if(s.composer){e.preventDefault();this.closeComposer(s)}else if(s.mode==="detail"){e.preventDefault();this.showGrid(s)}else if(s.selecting&&!s.batchBusy){e.preventDefault();this.toggleSelection(s)}else if(s.context?.onReturn&&!s.batchBusy){e.preventDefault();this.returnToOrigin(s)}}}
 }
 window.NestHomeAlbum=NestHomeAlbum;
 window.NestHomeAlbumUtils={mergeMedia,captionFor,filename,drawPost,zipOriginals};
