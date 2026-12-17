@@ -344,3 +344,6 @@ body.nh-open{margin:0;overflow:hidden;height:100dvh;background:#e0e7d4}
 #nh-stage .nh-account-edit-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0;padding:4px 0;border:0;border-top:1px solid #b8cbb488;border-radius:0;background:transparent;box-shadow:none;color:#345740;font:400 12px/1.3 inherit;font-family:inherit;font-size:12px;font-weight:400;line-height:1.3;text-align:left;min-height:0;cursor:pointer}#nh-stage .nh-account-edit-link::after{content:"›";font-size:16px;line-height:1;color:#49694c}
 
 #nh-stage .nh-account-edit .nh-account-password::after{content:none}
+
+/*   Simplified header and aligned account row*/
+#nh-stage .nh-header .nh-header-menu{display:none}#nh-stage .nh-account-panel button.nh-account-edit-link{appearance:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;min-height:0;margin:0;padding:4px 0;border:0;border-top:1px solid #b8cbb488;border-radius:0;background:transparent;box-shadow:none;font-family:inherit;font-size:12px;font-weight:400;line-height:1.3;letter-spacing:normal;color:#345740;text-align:left}#nh-stage .nh-account-panel button.nh-account-edit-link::after{font-size:12px;line-height:inherit}
