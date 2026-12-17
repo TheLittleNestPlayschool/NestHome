@@ -54,7 +54,7 @@ class NestHomeJourney {
  constructor(root,request,onSignOut,onPassword,onReady){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.onReady=onReady;this.initialLoading=false;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(account=null){this.close();this.account=account;this.active=true;this.initialLoading=true;this.root.inert=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
- close(){this.active=false;this.initialLoading=false;this.root.inert=false;this.album?.close();this.history?.close();this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.account=null;this.parentProfile=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
+ close(){clearInterval(this.notificationTimer);this.active=false;this.initialLoading=false;this.root.inert=false;this.album?.close();this.history?.close();this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.account=null;this.parentProfile=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
  make(){
   this.root.replaceChildren();
   this.phone=el("div");this.phone.id="nh-phone";
@@ -69,7 +69,8 @@ class NestHomeJourney {
   const calendar=el("span","nh-calendar-mark");calendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.menu+'</svg>';menu.append(meta,calendar);this.menuCalendar=calendar;this.menuButton=menu;const tools=el("div","nh-header-tools");tools.append(menu);
   this.growthHeader=el("span","nh-growth-header","My growth");this.growthHeader.hidden=true;tools.append(this.growthHeader);
   this.familyHeader=el("span","nh-growth-header","Your family");this.familyHeader.hidden=true;tools.append(this.familyHeader);
-  this.accountButton=button("nh-header-account","Account",()=>this.openAccountMenu());this.accountButton.setAttribute("aria-label","Account settings");tools.append(this.accountButton);header.append(tools);
+  this.accountButton=button("nh-header-account","Account",()=>this.openAccountMenu());this.accountButton.setAttribute("aria-label","Account settings");this.notificationButton=button("nh-header-account nh-notification-bell","",()=>this.openNotifications());this.notificationButton.setAttribute("aria-label","Notifications");this.notificationButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';this.notificationBadge=el("span","nh-notification-badge");this.notificationBadge.hidden=true;this.notificationButton.append(this.notificationBadge);tools.append(this.notificationButton,this.accountButton);header.append(tools);
+  clearInterval(this.notificationTimer);this.notificationTimer=setInterval(()=>{if(!document.hidden)this.refreshNotifications()},60000);
   this.nav=el("nav","nh-chapter-nav");this.nav.setAttribute("aria-label","Journey chapters");this.nav.hidden=true;
   this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
   this.phone.append(this.paint,this.air,header,this.card,this.message,this.nav);this.root.append(this.phone,this.dialog);
@@ -101,7 +102,7 @@ class NestHomeJourney {
   this.dialog.addEventListener("cancel",e=>this.album?.onCancel(e));
   this.updateMotion()
  }
- finishOpening(){if(!this.initialLoading)return;this.initialLoading=false;this.root.inert=false;this.onReady?.()}
+ finishOpening(){if(!this.initialLoading)return;this.initialLoading=false;this.root.inert=false;this.onReady?.();this.refreshNotifications()}
  status(title,copy,retry){
   this.card.hidden=true;this.nav.hidden=true;this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry));
   if(this.mode==="growth"){
@@ -239,6 +240,25 @@ class NestHomeJourney {
   const b=button("nh-family-item nh-memory-link","",action),mark=el("span","nh-memory-icon"),chevron=el("span","nh-memory-chevron","›");
   mark.innerHTML=kind==="photos"?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg>';
   b.append(mark,el("span","",label),chevron);return b
+ }
+ async refreshNotifications(){
+  const account=this.account,badge=this.notificationBadge;if(!this.active||!badge)return;
+  try{const result=await this.request("/nesthome_notifications");if(!this.active||this.account!==account||this.notificationBadge!==badge)return;const count=Number(result.unread_count)||0;badge.textContent=count>99?"99+":String(count);badge.hidden=!count;this.notificationButton.setAttribute("aria-label",count?"Notifications, "+count+" unread":"Notifications");return result}catch(_){return null}
+ }
+ async openNotifications(){
+  if(!this.active||this.loadingDay||this.dialog.open)return;
+  const d=this.dialog;d.className="nh-album nh-account-screen";d.setAttribute("aria-label","Notifications");d.replaceChildren();
+  const background=el("img","nh-account-paint");background.src=this.theme?.src||settings[0].src;background.alt="";
+  const header=el("header","na-head nh-account-head"),brand=el("div","nh-account-brand"),mark=el("img","nh-brand-mark"),heading=el("div");mark.src="assets/nh_logo.webp";mark.alt="";heading.append(el("h2","","Notifications"),el("span","nh-brand-caption","The Little Nest Playschool"));brand.append(mark,heading);header.append(brand,button("nh-header-account","Close",()=>d.close()));
+  const body=el("div","nh-account-scroll"),panel=el("section","nh-account-panel nh-notification-panel");body.append(panel);d.append(background,header,body);d.showModal();this.updateMotion();window.NestHomeUsage?.event("notifications_open");
+  const live=()=>d.open&&panel.isConnected;
+  const render=async()=>{panel.replaceChildren(el("p","","Loading notifications…"));const result=await this.refreshNotifications();if(!live())return;panel.replaceChildren();
+   if(!result){panel.append(el("p","","Unable to load notifications."),button("nh-header-account","Try again",render));return}
+   const list=arr(result.notifications);if(!list.length){panel.append(el("h3","","You're all caught up"),el("p","","New updates will appear here."));return}
+   const act=async(path,id)=>{try{await this.request(path,{method:"POST",body:id===undefined?{}:{recipient_id:id}});if(live())await render();else this.refreshNotifications()}catch(_){if(live())panel.prepend(el("p","","Unable to update notification. Please try again."))}};
+   if(result.unread_count)panel.append(button("nh-notification-action","Mark all as read",()=>act("/nesthome_notification_mark_all_read")));
+   for(const n of list){const row=el("article","nh-notification-row"+(!n.read_at?" nh-notification-unread":"")),main=button("nh-notification-content","",()=>act("/nesthome_notification_open",n.recipient_id));main.append(el("strong","",n.title),el("span","",n.message));const date=new Date(Number(n.published_at));if(n.published_at&&!isNaN(+date))main.append(el("small","",date.toLocaleString("en-PH",{timeZone:"Asia/Manila",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})));const dismiss=button("nh-notification-dismiss","×",()=>act("/nesthome_notification_dismiss",n.recipient_id));dismiss.setAttribute("aria-label","Dismiss notification");row.append(main,dismiss);panel.append(row)}
+  };await render()
  }
  openAccountMenu(){
   if(!this.active||this.loadingDay||this.dialog.open)return;
