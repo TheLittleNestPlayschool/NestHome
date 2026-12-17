@@ -67,7 +67,10 @@ class NestHomeJourney {
   const menu=button("nh-header-menu","",()=>this.menu());menu.id="nh-menu";menu.setAttribute("aria-label","Open family and recent days");
   const meta=el("span","nh-header-meta");this.sessionDate=el("time","nh-session-date");this.sessionDate.hidden=true;this.sessionDate.setAttribute("aria-live","polite");
   meta.append(this.sessionDate,el("span","nh-header-label","Family & days"));
-  const calendar=el("span","nh-calendar-mark");calendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.menu+'</svg>';menu.append(meta,calendar);header.append(menu);
+  const calendar=el("span","nh-calendar-mark");calendar.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons.menu+'</svg>';menu.append(meta,calendar);this.menuButton=menu;header.append(menu);
+  this.growthBack=button("nh-header-back","",()=>this.returnToDays());this.growthBack.hidden=true;this.growthBack.setAttribute("aria-label","Back to the daily journey");
+  const backArrow=el("span","nh-back-arrow","");backArrow.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>';
+  this.growthBack.append(backArrow,el("span","","Back to journey"));header.append(this.growthBack);
   this.nav=el("nav","nh-chapter-nav");this.nav.setAttribute("aria-label","Journey chapters");this.nav.hidden=true;
   this.message=el("div","nh-message");this.message.hidden=true;this.dialog=el("dialog");this.dialog.id="nh-modal";
   this.phone.append(this.paint,this.air,header,this.card,this.message,this.nav);this.root.append(this.phone,this.dialog);
@@ -96,7 +99,7 @@ class NestHomeJourney {
   this.dialog.addEventListener("close",()=>{if(!this.dialog.open){this.dialog.replaceChildren();this.updateMotion()}});
   this.updateMotion()
  }
- status(title,copy,retry){this.card.hidden=true;this.nav.hidden=true;this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry));if(this.mode==="growth")this.message.append(button("nh-pill nh-status-back","Back to daily memories",()=>this.returnToDays()))}
+ status(title,copy,retry){this.card.hidden=true;this.nav.hidden=true;this.message.hidden=false;this.message.replaceChildren(el("h2","",title),el("p","",copy));if(retry)this.message.append(button("nh-pill","Try again",retry));if(this.mode==="growth")this.message.append(button("nh-pill nh-status-back","Back to journey",()=>this.returnToDays()))}
  fail(error,retry){if(error?.status===401){this.onSignOut();return}this.status("Let’s try again","We couldn't open these memories right now.",retry)}
  async loadFamily(){
    const rev=++this.rev;this.status("Opening NestHome","Finding your family's memories…");
@@ -165,6 +168,8 @@ class NestHomeJourney {
  place(smooth,drag=0){if(!this.phone||!this.paint)return;const w=this.phone.clientWidth,h=this.phone.clientHeight,range=Math.max(0,Math.max(w,h*4)-w);const count=Math.max(1,(this.stops?.length||1)-1);const x=Math.max(0,Math.min(range,range*this.step/count+Math.max(-range/count,Math.min(range/count,drag))));this.paint.style.transition=smooth&&!this.reduce.matches?"transform 390ms cubic-bezier(.22,.7,.32,1)":"none";this.paint.style.transform="translate3d("+(-x)+"px,0,0)"}
  setMode(mode){
   this.mode=mode;
+  if(this.menuButton)this.menuButton.hidden=mode==="growth";
+  if(this.growthBack)this.growthBack.hidden=mode!=="growth";
   this.card.setAttribute("aria-label",(mode==="growth"?"Developmental journey":"Session story")+". Swipe left or right, or use the arrow keys to navigate.");
   this.phone.classList.toggle("nh-development",mode==="growth")
  }
@@ -202,7 +207,6 @@ class NestHomeJourney {
    const latest=m.achievements[0];
    if(latest){const section=el("section","ng-celebration nh-latest-milestone");section.append(el("h3","","Latest milestone"),el("p","ng-milestone",text(latest.badge.parent_title)||"A little milestone"));if(text(latest.badge.parent_message))section.append(el("p","ng-explain",text(latest.badge.parent_message)));body.append(section)}
    else body.append(el("p","nh-copy","New milestones will appear here as they are earned."));
-   body.append(el("p","ng-small","Milestones celebrate recorded learning experiences, not grades or tests of mastery."))
   }).catch(()=>{if(current())status.textContent="Your child’s growing story is ready to explore when the connection is available."})
  }
  renderFamily(s){
@@ -225,9 +229,8 @@ class NestHomeJourney {
   this.nav.hidden=false;this.nav.replaceChildren();
   const line=el("div","nh-nav-line"),label=el("span","nh-nav-name",s.title||(s.type==="gallery"?"Photos and videos":s.label)||"Memories");
   label.setAttribute("aria-live","polite");label.title=label.textContent;line.append(label);
-  if(this.mode==="growth")line.append(button("nh-nav-action","Daily memories",()=>this.returnToDays()));
-  else if(this.step===this.stops.length-1&&this.dayIndex+1<this.days.length)line.append(button("nh-nav-action","Earlier day",()=>this.openDay(this.dayIndex+1)));
-  else if(this.step===0&&this.dayIndex>0)line.append(button("nh-nav-action","More recent day",()=>this.openDay(this.dayIndex-1,true)));
+  if(this.mode!=="growth"&&this.step===this.stops.length-1&&this.dayIndex+1<this.days.length)line.append(button("nh-nav-action","Earlier day",()=>this.openDay(this.dayIndex+1)));
+  else if(this.mode!=="growth"&&this.step===0&&this.dayIndex>0)line.append(button("nh-nav-action","More recent day",()=>this.openDay(this.dayIndex-1,true)));
   this.nav.append(line);
   const dots=el("div","nh-chapter-dots");dots.setAttribute("role","group");dots.setAttribute("aria-label","Choose a chapter");
   this.stops.forEach((stop,i)=>{

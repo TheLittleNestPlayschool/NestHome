@@ -4,7 +4,6 @@ const el=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.classNam
 const arr=v=>Array.isArray(v)?v:[];
 const clean=v=>typeof v==="string"?v.trim():"";
 const number=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Math.max(0,Number(v)):null;
-const str=n=>n===null?"—":new Intl.NumberFormat("en-PH",{maximumFractionDigits:1}).format(n);
 const date=v=>{if(!v)return "";const d=typeof v==="number"||/^\d{13}$/.test(String(v))?new Date(Number(v)):new Date(String(v).slice(0,10)+"T12:00:00");return Number.isNaN(+d)?"":d.toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"})};
 const chapters=[
  {title:"Finding my voice",codes:["literacy","oral_lang","receptive_lang"]},
@@ -50,35 +49,23 @@ function cardCategory(c,expanded){
  box.append(el("p","ng-small",c.levels.length?(c.achieved.length+" "+(c.achieved.length===1?"milestone":"milestones")+" celebrated"+(c.next?(expanded?" · Next: "+clean(c.next.parent_title):" · Next milestone growing"):" · All milestones celebrated")):"Milestones not yet available"));
  return box
 }
-function plant(c){
- const node=el("div","ng-plant"),n=c.achieved.length;
- const size=c.levels.length?Math.min(1,(n+(c.next&&c.points!==null&&Number(c.next.award_threshold)>0?Math.min(.9,Math.max(0,(c.points-(n?Number(c.achieved[n-1].award_threshold):0))/(Number(c.next.award_threshold)-(n?Number(c.achieved[n-1].award_threshold):0)))):0))/c.levels.length):0;
- const canvas=el("canvas","ng-plant-art");canvas.width=84;canvas.height=82;canvas.setAttribute("aria-hidden","true");const ctx=canvas.getContext("2d");if(ctx){
-  const h=12+size*52;ctx.strokeStyle="#597a47";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(42,74);ctx.quadraticCurveTo(39,74-h/2,43,74-h);ctx.stroke();
-  if(c.points!==null&&c.points>0||n>0){const count=Math.min(7,2+n);for(let j=0;j<count;j++){const side=j%2?1:-1,y=72-(j+1)*h/(count+1);ctx.fillStyle=j%2?"#86a56b":"#587f47";ctx.beginPath();ctx.ellipse(42+side*7,y,9,3.6,side*-0.55,0,Math.PI*2);ctx.fill()}}
-  if(n){ctx.fillStyle="#dba65f";ctx.beginPath();ctx.arc(43,74-h,3.8+Math.min(n,4),0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff1b6";ctx.beginPath();ctx.arc(43,74-h,2.8,0,Math.PI*2);ctx.fill()}
- }
- node.append(canvas,el("span","",c.name));node.setAttribute("aria-label",c.name+", "+n+" milestones celebrated");return node
-}
-const stat=(value,label)=>{const d=el("div","ng-stat");d.append(el("strong","",str(value)),el("span","",label));return d};
 function stops(m){
- const name=clean(m.child.preferred_name)||clean(m.child.name).split(" ")[0]||"My";
- return [{type:"development",kind:"overview",label:"My growing story",title:"Look how "+name+" has grown"},...chapters.map((c,i)=>({type:"development",kind:"chapter",label:"My growing story",...c})),{type:"development",kind:"celebrate",label:"My growing story",title:"Celebrating my journey"}];
+ return [...chapters.map(c=>({type:"development",kind:"chapter",label:"My growing story",...c})),{type:"development",kind:"celebrate",label:"My growing story",title:"Celebrating my journey"}];
 }
 function render(card,s,m,openMemories){
- card.append(el("small","nh-kicker",s.label),el(s.kind==="overview"?"h1":"h2","",s.title));
+ card.append(el("small","nh-kicker",s.label),el("h2","",s.title));
  const body=el("div","ng-body");card.append(body);
- if(s.kind==="overview"){
-  const metrics=el("div","ng-metrics");metrics.append(stat(m.attended,"Sessions attended"),stat(m.hours,"Learning hours"),stat(m.achievements.length,"Milestones"));body.append(metrics);
-  const garden=el("div","ng-garden");for(const c of Object.values(m.categories))garden.append(plant(c));body.append(garden,el("p","ng-small","Each plant reflects recorded learning experiences and milestones, not a grade or a test of mastery."));
- }else if(s.kind==="chapter"){
+ if(s.kind==="chapter"){
   const list=el("div","ng-domains");for(const code of s.codes)list.append(cardCategory(m.categories[code],s.codes.length===1));body.append(list);
-  body.append(el("p","ng-small","Milestones celebrate recorded learning experiences, not tests of mastery."));
  }else{
   const awards=el("section","ng-celebration");awards.append(el("h3","","Latest milestones"));
   if(!m.achievements.length)awards.append(el("p","ng-explain","The first milestones will appear as they are earned."));
   for(const {item,badge} of m.achievements.slice(0,3)){const r=el("div","ng-event");r.append(el("strong","",clean(badge.parent_title)||"A little milestone"),el("span","",date(item.earned_at)||"Milestone earned"));awards.append(r)}body.append(awards);
-  const moments=el("section","ng-celebration");moments.append(el("h3","","From the teacher"));const note=m.moments[0];if(note){moments.append(el("p","ng-explain",note.moment),el("p","ng-small",date(note.session_date||note.created_at)))}else moments.append(el("p","ng-explain","Teacher observations will appear here when recorded."));body.append(moments);
+  const moments=el("section","ng-celebration");moments.append(el("h3","","Moments"));
+  if(!m.moments.length)moments.append(el("p","ng-explain","Little moments shared by your teacher will appear here."));
+  for(const note of m.moments.slice(0,3)){const r=el("div","ng-event");r.append(el("p","ng-explain",note.moment),el("span","",date(note.session_date||note.created_at)));moments.append(r)}
+  body.append(moments);
+  const back=el("button","nh-pill nh-primary ng-return","Back to journey");back.type="button";back.onclick=openMemories;card.append(back)
  }
 }
 window.NestHomeGrowth={model,stops,render};
