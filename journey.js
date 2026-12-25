@@ -76,6 +76,21 @@ class NestHomeExitSurvey {
   #nh-stage .ne-panel textarea,#nh-stage .ne-panel select{box-sizing:border-box;width:100%;border:1px solid #c5d3bc;background:#fffdf7;color:#254735;border-radius:8px;padding:10px;font:14px/1.4 system-ui,sans-serif}
   #nh-stage .ne-panel textarea{min-height:85px;resize:vertical}
   #nh-stage .ne-panel label{font:600 13px/1.4 system-ui,sans-serif}
+  #nh-stage #nh-modal.nh-exit-form{padding:clamp(10px,2.5vw,18px)}
+  #nh-stage .nh-exit-form .ne-panel{gap:8px}
+  #nh-stage .nh-exit-form .ne-panel h2{font-size:clamp(19px,4.6vw,22px);line-height:1.18}
+  #nh-stage .nh-exit-form .ne-panel p{font-size:13px;line-height:1.35}
+  #nh-stage .nh-exit-form .ne-options{gap:5px}
+  #nh-stage .nh-exit-form .ne-options.ne-many{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nh-stage .nh-exit-form .ne-option{min-height:40px;padding:6px 8px;font-size:13px;line-height:1.2;border-radius:7px;overflow-wrap:anywhere}
+  #nh-stage .nh-exit-form .ne-question-count{color:#54705b;font-weight:650}
+  #nh-stage .nh-exit-form .ne-actions{gap:6px}
+  #nh-stage .nh-exit-form .ne-actions .nh-pill{padding:6px 9px;min-height:40px}
+  #nh-stage .nh-exit-form .ne-comment{font-size:13px;color:#345740}
+  #nh-stage .nh-exit-form .ne-comment summary{cursor:pointer;font-weight:600;padding:6px 0}
+  #nh-stage .nh-exit-form .ne-comment textarea{display:block;margin-top:4px;min-height:54px;padding:7px}
+  #nh-stage .nh-exit-form .ne-later{align-self:center;min-height:36px;padding:4px 8px;background:transparent;font-size:12px;font-weight:650;text-decoration:underline;color:#345740}
+  #nh-stage .nh-exit-form .ne-status:empty{display:none}
   #nh-stage .ne-panel button:disabled{opacity:.55}
   #nh-stage .ne-status{color:#88523b}
   `;document.head.append(style)
@@ -84,7 +99,8 @@ class NestHomeExitSurvey {
  async api(path,body){return this.j.request(path,{method:"POST",body})}
  syncHeader(){const b=this.j.exitFeedbackButton;if(b)b.hidden=!(this.state?.success&&this.state.show_card&&this.state.survey)}
  async load(){try{const r=await this.api("/exit_survey_get",{action:"get"});if(this.live()){this.state=r;this.syncHeader()}}catch(_){/* An unavailable optional survey must not block memories. */}}
- copy(){const lang=this.state?.survey?.language||"en";return ({
+ language(){const preferred=this.j.account?.language;return ["en","tl","ceb"].includes(preferred)?preferred:this.state?.survey?.language||"en"}
+ copy(){const lang=this.language();return ({
   en:["Your family's experience matters","We would love to hear about your family's time at The Little Nest. Your feedback helps us grow and support more families.","Share my feedback","Maybe later","Family feedback","Question","Continue","Back","Additional thoughts (optional)","Your thoughts","Thank you for sharing your experience.","Language","Please try again.","Share a little feedback before finishing, or return whenever you're ready.","Loading your survey…","Finish"],
   tl:["Mahalaga sa amin ang karanasan ng inyong pamilya","Nais naming marinig ang karanasan ng inyong pamilya sa The Little Nest. Makakatulong ang inyong mga sagot upang mas mapabuti namin ang aming serbisyo.","Ibahagi ang aking saloobin","Sa susunod na lang","Saloobin ng pamilya","Tanong","Magpatuloy","Bumalik","Karagdagang saloobin (opsyonal)","Inyong saloobin","Salamat sa pagbabahagi ng inyong karanasan.","Wika","Pakisubukang muli.","Magbahagi ng kahit isang sagot bago matapos, o bumalik kapag handa na kayo.","Inihahanda ang inyong survey…","Tapusin"],
   ceb:["Importante kanamo ang kasinatian sa inyong pamilya","Gusto namong madungog ang kasinatian sa inyong pamilya sa The Little Nest. Ang inyong mga tubag makatabang kanamo sa pagpalambo sa among serbisyo.","Ipaambit ang akong kasinatian","Sa sunod na lang","Tubag sa pamilya","Pangutana","Padayon","Balik","Dugang nga hunahuna (opsyonal)","Inyong hunahuna","Salamat sa pagpaambit sa inyong kasinatian.","Pinulongan","Palihog sulayi pag-usab.","Ipaambit ang bisan usa ka tubag sa dili pa mahuman, o balik kung andam na kamo.","Giandam ang inyong survey…","Human"]
@@ -93,7 +109,7 @@ class NestHomeExitSurvey {
   if(!this.state?.show_card||this.j.mode!=="daily"||this.j.dayIndex!==0||this.j.archiveReturn)return;
   if(!this.j.stops.some(s=>s.type==="exitSurvey")){const c=this.copy();this.j.stops.unshift({type:"exitSurvey",label:c[4],title:c[0]})}
  }
- laterLabel(){return ({en:"Save for later",tl:"I-save para sa susunod",ceb:"I-save para sa sunod"})[this.state?.survey?.language]||"Save for later"}
+ laterLabel(){return ({en:"Save for later",tl:"I-save para sa susunod",ceb:"I-save para sa sunod"})[this.language()]||"Save for later"}
  defer(){if(this.j.dialog.open)this.j.dialog.close();if(this.j.stops[this.j.step]?.type==="exitSurvey")this.j.advance(1)}
  render(card){const c=this.copy();card.append(el("small","nh-kicker",c[4]),el("h2","",c[0]),el("p","nh-copy",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",c[3],()=>this.defer()))}
  align(){
@@ -108,28 +124,27 @@ class NestHomeExitSurvey {
   p.append(el("h2","",c[0]),el("p","",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",c[3],()=>this.defer()));
   this.state.show_popup=false;this.api("/exit_survey_get",{action:"prompted",survey_id:id}).catch(()=>{});
  }
- async open(lang){
+ async open(){
   if(this.busy||!this.live()||!this.state?.survey)return;
   this.busy=true;const c=this.copy(),id=this.state.survey.id,p=this.shell("nh-exit-form",c[4]);p.append(el("p","",c[14]));
   try{
-   const r=await this.api("/exit_survey_get",{action:"open",survey_id:id,...(lang?{language:lang}:{})});
+   const r=await this.api("/exit_survey_get",{action:"open",survey_id:id,language:this.language()});
    if(!this.live()||!p.isConnected)return;
    if(!r.success||!r.survey)throw Error("survey");
    this.state=r;this.syncHeader();this.questions=arr(r.questions);this.answers=new Map(arr(r.responses).map(x=>[x.question_code,x]));
    if(!this.questions.length)throw Error("questions");
-   if(!lang){const index=this.questions.findIndex(q=>!this.answers.has(q.question_code));this.index=index<0?0:index}
+   const index=this.questions.findIndex(q=>!this.answers.has(q.question_code));this.index=index<0?0:index;
    this.index=Math.max(0,Math.min(this.index,this.questions.length-1));this.form();
-  }catch(_){if(this.live()&&p.isConnected)p.replaceChildren(el("p","ne-status",c[12]),button("nh-pill nh-primary",c[2],()=>this.open(lang)),button("nh-pill",this.laterLabel(),()=>this.defer()))}finally{this.busy=false}
+  }catch(_){if(this.live()&&p.isConnected)p.replaceChildren(el("p","ne-status",c[12]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",this.laterLabel(),()=>this.defer()))}finally{this.busy=false}
  }
  form(){
   const c=this.copy(),q=this.questions[this.index],saved=this.answers.get(q.question_code),r=saved?.response||{},type=q.response_type,multi=type==="multiple_choice"||type==="multi_select",free=type==="text"||type==="free_text"||type==="open_text",p=this.shell("nh-exit-form",c[4]);
   let selected=multi?arr(r.values).map(Number):r.value===undefined?[]:[Number(r.value)],written=String(r.text||""),comments=String(saved?.comments||""),dirty=false;
-  const lng=el("select");lng.setAttribute("aria-label",c[11]);for(const [value,label] of [["en","English"],["tl","Tagalog"],["ceb","Bisaya"]]){const o=el("option","",label);o.value=value;lng.append(o)}lng.value=this.state.survey.language||"en";
-  p.append(lng,el("p","",c[5]+" "+(this.index+1)+" / "+this.questions.length),el("h2","",q.question));if(q.description)p.append(el("p","",q.description));
+  p.append(el("p","ne-question-count",c[5]+" "+(this.index+1)+" / "+this.questions.length),el("h2","",q.question));if(q.description)p.append(el("p","",q.description));
   if(free){
    const t=el("textarea");t.value=written;t.maxLength=4000;t.setAttribute("aria-label",c[9]);t.oninput=()=>{written=t.value;dirty=true};p.append(t)
   }else{
-   const opts=el("div","ne-options"),nodes=[];
+   const opts=el("div","ne-options"+(arr(q.response_options).length>=6?" ne-many":"")),nodes=[];
    const exclusive=q.question_code==="EXIT_002"?[114,198]:q.question_code==="EXIT_004"?[110]:[];
    for(const o of arr(q.response_options)){
     const v=Number(o.value),b=button("ne-option",o.label,()=>{
@@ -139,7 +154,7 @@ class NestHomeExitSurvey {
     });nodes.push([b,v]);b.setAttribute("aria-pressed",String(selected.includes(v)));opts.append(b)
    }p.append(opts)
   }
-  if(q.allow_comment){const l=el("label","",c[8]),t=el("textarea");t.value=comments;t.maxLength=4000;t.oninput=()=>{comments=t.value;dirty=true};l.append(t);p.append(l)}
+  if(q.allow_comment){const l=el("details","ne-comment"),t=el("textarea");l.append(el("summary","",c[8]),t);t.value=comments;t.maxLength=4000;t.setAttribute("aria-label",c[8]);t.oninput=()=>{comments=t.value;dirty=true};p.append(l)}
   const status=el("p","ne-status");status.setAttribute("role","status");p.append(status);
   const save=async(force)=>{
    if(!dirty&&(!force||saved))return;
@@ -150,7 +165,6 @@ class NestHomeExitSurvey {
    this.answers.set(q.question_code,{question_code:q.question_code,status:res.status,response:res.response,comments:comments.trim()});dirty=false
   };
   const run=async(fn)=>{if(this.busy)return;this.busy=true;const controls=p.querySelectorAll("button,select,textarea");controls.forEach(x=>x.disabled=true);status.textContent="";try{await fn()}catch(_){if(p.isConnected)status.textContent=c[12]}finally{this.busy=false;controls.forEach(x=>x.disabled=false)}};
-  lng.onchange=()=>run(async()=>{const lang=lng.value;await save(false);this.busy=false;await this.open(lang)});
   const actions=el("div","ne-actions");
   if(this.index>0)actions.append(button("nh-pill",c[7],()=>run(async()=>{await save(false);this.index--;this.form()})));
   actions.append(button("nh-pill nh-primary",this.index===this.questions.length-1?c[15]:c[6],()=>run(async()=>{
@@ -160,7 +174,7 @@ class NestHomeExitSurvey {
    this.state=null;this.syncHeader();this.j.stops=this.j.stops.filter(s=>s.type!=="exitSurvey");this.j.step=Math.max(0,Math.min(this.j.step,this.j.stops.length-1));this.j.render(false);
    p.replaceChildren(el("h2","",c[10]),button("nh-pill nh-primary",c[6],()=>{this.j.dialog.close();this.load().then(()=>{if(this.live()){this.attachFirst();this.j.render(false)}})}))
   })));
-  p.append(actions,button("nh-pill",this.laterLabel(),()=>run(async()=>{await save(false);this.defer()})))
+  p.append(actions,button("ne-later",this.laterLabel(),()=>run(async()=>{await save(false);this.defer()})))
  }
 }
 
