@@ -57,7 +57,8 @@ class NestHomeExitSurvey {
   if(document.getElementById("nh-exit-style"))return;
   const style=el("style");style.id="nh-exit-style";style.textContent=`
   #nh-card.nh-exitSurvey{background:rgba(240,245,230,.97);justify-content:center;gap:14px}
-  #nh-stage #nh-modal.nh-exit-prompt,#nh-stage #nh-modal.nh-exit-form{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(92vw,460px);max-width:92vw;height:auto;max-height:88dvh;overflow-y:auto;background:#f8faf1;color:#254735;border:1px solid #c4d3b8;border-radius:18px;padding:24px;box-shadow:0 16px 70px #172d3650;overscroll-behavior:contain}
+  #nh-stage #nh-modal.nh-exit-prompt,#nh-stage #nh-modal.nh-exit-form{box-sizing:border-box;position:fixed;inset:auto;left:var(--ne-card-left);top:var(--ne-card-top);width:var(--ne-card-width);height:var(--ne-card-height);min-width:0;min-height:0;max-width:none;max-height:none;margin:0;overflow-y:auto;background:#f8faf1;color:#254735;border:1px solid #c4d3b8;border-radius:var(--ne-card-radius,6px);padding:var(--ne-card-padding,20px);box-shadow:0 8px 24px #142b1921;overscroll-behavior:contain}
+  #nh-stage #nh-modal.nh-exit-prompt .ne-panel{min-height:100%;justify-content:center}
   #nh-stage #nh-modal.nh-exit-prompt::backdrop,#nh-stage #nh-modal.nh-exit-form::backdrop{background:#17372b80}
   #nh-stage .ne-panel{display:flex;flex-direction:column;gap:14px}
   #nh-stage .ne-panel h2{font:400 26px/1.2 Georgia,serif;margin:0;color:#244735}
@@ -87,7 +88,12 @@ class NestHomeExitSurvey {
   if(!this.j.stops.some(s=>s.type==="exitSurvey")){const c=this.copy();this.j.stops.unshift({type:"exitSurvey",label:c[4],title:c[0]})}
  }
  render(card){const c=this.copy();card.append(el("small","nh-kicker",c[4]),el("h2","",c[0]),el("p","nh-copy",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()))}
- shell(cls,title){const d=this.j.dialog;d.className=cls;d.setAttribute("aria-label",title);d.replaceChildren();const panel=el("section","ne-panel");d.append(panel);if(!d.open)d.showModal();this.j.updateMotion();return panel}
+ align(){
+  const card=this.j.card,d=this.j.dialog;if(!card||!d||card.hidden||!d.className.startsWith("nh-exit-"))return;
+  const r=card.getBoundingClientRect(),css=getComputedStyle(card);
+  for(const [p,v] of [["left",r.left+"px"],["top",r.top+"px"],["width",r.width+"px"],["height",r.height+"px"],["radius",css.borderRadius],["padding",css.padding]])d.style.setProperty("--ne-card-"+p,v);
+ }
+ shell(cls,title){const d=this.j.dialog;d.className=cls;d.setAttribute("aria-label",title);d.replaceChildren();const panel=el("section","ne-panel");d.append(panel);this.align();if(!d.open)d.showModal();this.align();this.j.updateMotion();return panel}
  prompt(){
   if(!this.state?.show_popup||this.prompted||!this.live()||this.j.dialog.open)return;
   this.prompted=true;const c=this.copy(),id=this.state.survey.id,p=this.shell("nh-exit-prompt",c[0]);
@@ -151,7 +157,7 @@ class NestHomeExitSurvey {
 }
 
 class NestHomeJourney {
- constructor(root,request,onSignOut,onPassword,onReady){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.onReady=onReady;this.initialLoading=false;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
+ constructor(root,request,onSignOut,onPassword,onReady){this.root=root;this.request=request;this.onSignOut=onSignOut;this.onPassword=onPassword;this.onReady=onReady;this.initialLoading=false;this.rev=0;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.step=0;this.dayIndex=0;this.loadingDay=false;this.media=new Map();this.paintings=new Map();this.children=[];this.days=[];this.active=false;this.reduce=matchMedia("(prefers-reduced-motion: reduce)");this.motionEnabled=!this.reduce.matches;this.resize=()=>{if(this.active){this.place(false);this.fitCard();this.exitSurvey?.align()}};this.key=e=>{if(!this.active||this.dialog?.open)return;if(e.key==="ArrowRight")this.advance(1);else if(e.key==="ArrowLeft")this.advance(-1)};window.addEventListener("resize",this.resize);window.addEventListener("keydown",this.key)}
  async get(path,params={}){const q=new URLSearchParams(params).toString();return this.request(path+(q?"?"+q:""))}
  open(account=null){this.close();this.account=account;this.active=true;this.initialLoading=true;this.root.inert=true;document.body.classList.add("nh-open");this.root.hidden=false;document.querySelector(".layout").hidden=true;this.make();this.loadFamily()}
  close(){clearInterval(this.notificationTimer);this.active=false;this.initialLoading=false;this.root.inert=false;this.album?.close();this.history?.close();this.feedback?.close();this.exitSurvey=null;this.rev++;this.loadingDay=false;this.media.clear();this.paintings.clear();this.children=[];this.days=[];this.child=null;this.account=null;this.parentProfile=null;this.mode="daily";this.daily=null;this.familyReturn=null;this.archiveReturn=null;this.growthModel=null;this.growthCache=null;this.stops=[];if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;if(this.dialog?.open)this.dialog.close();this.root.replaceChildren();this.root.hidden=true;document.body.classList.remove("nh-open");document.querySelector(".layout").hidden=false}
