@@ -156,7 +156,7 @@ class NestHomeFeedback {
   if(s.presentError)body.append(btn("nh-pill nf-submit","Try again",()=>{s.presentError=false;s.error="";this.repaint(s);this.present(s)}));
   card.append(body);
   const skip=btn("nf-skip","Skip this question",()=>{if(s.status==="presented"&&s.responseId)this.save(s,"dismissed");else this.j.advance(1)});
-  skip.disabled=s.saving;card.append(skip)
+  skip.disabled=s.saving||(!ready&&!s.presentError);card.append(skip)
  }
 }
 window.NestHomeFeedback=NestHomeFeedback;
