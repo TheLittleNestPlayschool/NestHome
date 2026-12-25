@@ -87,17 +87,19 @@ class NestHomeExitSurvey {
   if(!this.state?.show_card||this.j.mode!=="daily"||this.j.dayIndex!==0||this.j.archiveReturn)return;
   if(!this.j.stops.some(s=>s.type==="exitSurvey")){const c=this.copy();this.j.stops.unshift({type:"exitSurvey",label:c[4],title:c[0]})}
  }
- render(card){const c=this.copy();card.append(el("small","nh-kicker",c[4]),el("h2","",c[0]),el("p","nh-copy",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()))}
+ laterLabel(){return ({en:"Save for later",tl:"I-save para sa susunod",ceb:"I-save para sa sunod"})[this.state?.survey?.language]||"Save for later"}
+ defer(){if(this.j.dialog.open)this.j.dialog.close();if(this.j.stops[this.j.step]?.type==="exitSurvey")this.j.advance(1)}
+ render(card){const c=this.copy();card.append(el("small","nh-kicker",c[4]),el("h2","",c[0]),el("p","nh-copy",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",c[3],()=>this.defer()))}
  align(){
   const card=this.j.card,d=this.j.dialog;if(!card||!d||card.hidden||!d.className.startsWith("nh-exit-"))return;
   const r=card.getBoundingClientRect(),css=getComputedStyle(card);
   for(const [p,v] of [["left",r.left+"px"],["top",r.top+"px"],["width",r.width+"px"],["height",r.height+"px"],["radius",css.borderRadius],["padding",css.padding]])d.style.setProperty("--ne-card-"+p,v);
  }
- shell(cls,title){const d=this.j.dialog;d.className=cls;d.setAttribute("aria-label",title);d.replaceChildren();const panel=el("section","ne-panel");d.append(panel);this.align();if(!d.open)d.showModal();this.align();this.j.updateMotion();return panel}
+ shell(cls,title){const d=this.j.dialog;d.className=cls;d.setAttribute("aria-label",title);d.replaceChildren();const panel=el("section","ne-panel");d.append(panel);this.align();if(!d.open)d.showModal();this.align();d.scrollTop=0;this.j.updateMotion();return panel}
  prompt(){
   if(!this.state?.show_popup||this.prompted||!this.live()||this.j.dialog.open)return;
   this.prompted=true;const c=this.copy(),id=this.state.survey.id,p=this.shell("nh-exit-prompt",c[0]);
-  p.append(el("h2","",c[0]),el("p","",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",c[3],()=>this.j.dialog.close()));
+  p.append(el("h2","",c[0]),el("p","",c[1]),button("nh-pill nh-primary",c[2],()=>this.open()),button("nh-pill",c[3],()=>this.defer()));
   this.state.show_popup=false;this.api("/exit_survey_get",{action:"prompted",survey_id:id}).catch(()=>{});
  }
  async open(lang){
@@ -111,7 +113,7 @@ class NestHomeExitSurvey {
    if(!this.questions.length)throw Error("questions");
    if(!lang){const index=this.questions.findIndex(q=>!this.answers.has(q.question_code));this.index=index<0?0:index}
    this.index=Math.max(0,Math.min(this.index,this.questions.length-1));this.form();
-  }catch(_){if(this.live()&&p.isConnected)p.replaceChildren(el("p","ne-status",c[12]),button("nh-pill nh-primary",c[2],()=>this.open(lang)),button("nh-pill",c[3],()=>this.j.dialog.close()))}finally{this.busy=false}
+  }catch(_){if(this.live()&&p.isConnected)p.replaceChildren(el("p","ne-status",c[12]),button("nh-pill nh-primary",c[2],()=>this.open(lang)),button("nh-pill",this.laterLabel(),()=>this.defer()))}finally{this.busy=false}
  }
  form(){
   const c=this.copy(),q=this.questions[this.index],saved=this.answers.get(q.question_code),r=saved?.response||{},type=q.response_type,multi=type==="multiple_choice"||type==="multi_select",free=type==="text"||type==="free_text"||type==="open_text",p=this.shell("nh-exit-form",c[4]);
@@ -152,7 +154,7 @@ class NestHomeExitSurvey {
    this.state=null;this.j.stops=this.j.stops.filter(s=>s.type!=="exitSurvey");this.j.step=Math.max(0,Math.min(this.j.step,this.j.stops.length-1));this.j.render(false);
    p.replaceChildren(el("h2","",c[10]),button("nh-pill nh-primary",c[6],()=>{this.j.dialog.close();this.load().then(()=>{if(this.live()){this.attachFirst();this.j.render(false)}})}))
   })));
-  p.append(actions,button("nh-pill",c[3],()=>run(async()=>{await save(false);this.j.dialog.close()})))
+  p.append(actions,button("nh-pill",this.laterLabel(),()=>run(async()=>{await save(false);this.defer()})))
  }
 }
 
